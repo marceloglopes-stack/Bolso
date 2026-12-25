@@ -1,0 +1,6 @@
+{
+  "name": "Bolso",
+  "description": "Aplicativo de controle financeiro pessoal para acompanhar saldo, extrato, cartões, faturas, orçamentos e metas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

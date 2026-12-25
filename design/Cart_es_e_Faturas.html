@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cartões e Faturas — Bolso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="577c28c655e7f912===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#005230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#146C43',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#974800',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FF9244',
+        'light-on-secondary-container': '#311300',
+        'light-tertiary': '#782E35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#96454B',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF7',
+        'light-on-background': '#191C1B',
+        'light-surface': '#F8FAF7',
+        'light-surface-dim': '#D8DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F1',
+        'light-surface-container': '#ECEEEB',
+        'light-surface-container-high': '#E7E9E6',
+        'light-surface-container-highest': '#E1E3E0',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#DBE5DB',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#6F7A71',
+        'light-outline-variant': '#BFC9BF',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#EFF1EE',
+        'light-inverse-primary': '#86D8A5',
+        'dark-primary': '#86D8A5',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#146C43',
+        'dark-on-primary-container': '#C1FFD5',
+        'dark-secondary': '#FFB689',
+        'dark-on-secondary': '#512400',
+        'dark-secondary-container': '#AE5401',
+        'dark-on-secondary-container': '#FFEDE3',
+        'dark-tertiary': '#FFB3B5',
+        'dark-on-tertiary': '#5B1820',
+        'dark-tertiary-container': '#96454B',
+        'dark-on-tertiary-container': '#FFEDEC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111413',
+        'dark-on-background': '#E1E3E0',
+        'dark-surface': '#111413',
+        'dark-surface-dim': '#111413',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#191C1B',
+        'dark-surface-container': '#1D201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323534',
+        'dark-on-surface': '#E1E3E0',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BFC9BF',
+        'dark-outline': '#89938A',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#E1E3E0',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#146C43',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '10px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-surface flex flex-col relative">
+
+    <!-- Top Header (Matches PainelDeSaldoEGastos shell) -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col min-w-0">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Crédito</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">Cartões</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- COMPONENT: chip-with-icon -->
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" id="month-selector" aria-label="Selecionar mês: Dezembro" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-[0_4px_12px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Dezembro</span>
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="toggle-visibility" aria-label="Ocultar valores" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-[0_4px_12px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="visibility-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="px-page-margin pb-28 flex flex-col gap-gutter-xl">
+
+      <!-- Seletor de Cartões -->
+      <section aria-label="Seus cartões" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <button type="button" data-card-select="nubank" aria-pressed="true" class="card-tab h-full bg-light-primary text-light-on-primary rounded-xl p-gutter-lg shadow-[0_8px_24px_-4px_rgba(0,82,48,0.2)] flex flex-col justify-between gap-gutter-md text-left transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div class="flex items-center justify-between gap-gutter-xs w-full">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">credit_card</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm opacity-90">•• 4821</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md">Nubank</span>
+            <span data-sensitive data-real="R$ 1.248,90" data-design-text-token="title-md" class="font-title text-title-md tabular-nums">R$ 1.248,90</span>
+          </div>
+        </button>
+
+        <button type="button" data-card-select="itau" aria-pressed="false" class="card-tab h-full bg-light-surface-container-lowest text-light-on-surface rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low flex flex-col justify-between gap-gutter-md text-left transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <div class="flex items-center justify-between gap-gutter-xs w-full">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant" aria-hidden="true">credit_card</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">•• 9014</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Itaú Click</span>
+            <span data-sensitive data-real="R$ 412,00" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface tabular-nums">R$ 412,00</span>
+          </div>
+        </button>
+      </section>
+
+      <!-- Card Principal da Fatura Selecionada -->
+      <!-- COMPONENT: card-elevated -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" aria-label="Detalhes da fatura" class="bg-light-surface-container-lowest rounded-xl p-page-margin shadow-[0_8px_24px_-4px_rgba(25,28,27,0.06)] flex flex-col gap-gutter-lg">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="invoice-title" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Fatura atual • Nubank</span>
+            <p id="invoice-amount" data-sensitive data-real="R$ 1.248,90" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums">R$ 1.248,90</p>
+          </div>
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span id="invoice-status" data-design-text-token="label-sm" class="font-label text-label-sm">Aberta</span>
+          </span>
+        </div>
+
+        <!-- Barra de Limite -->
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="28" aria-valuemin="0" aria-valuemax="100" aria-label="Uso do limite do cartão">
+            <div id="limit-bar" class="h-full w-[28%] rounded-full bg-light-primary transition-all duration-surface-enter"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <span id="limit-available" data-sensitive data-real="Disponível: R$ 3.251,10" data-design-text-token="body-sm" class="font-body text-body-sm text-light-primary tabular-nums">Disponível: R$ 3.251,10</span>
+            <span id="limit-total" data-sensitive data-real="Limite: R$ 4.500,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Limite: R$ 4.500,00</span>
+          </div>
+        </div>
+
+        <!-- Fechamento e Vencimento -->
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="bg-light-surface-container-low rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Fechamento</span>
+            <span id="invoice-close" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">29 dez</span>
+          </div>
+          <div class="bg-light-surface-container-low rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Vencimento</span>
+            <span id="invoice-due" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">05 jan</span>
+          </div>
+        </div>
+
+        <!-- Ação de Pagamento -->
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" id="pay-invoice-btn" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label hover:bg-light-primary-container active:scale-[0.98] transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">payments</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Pagar fatura</span>
+        </button>
+      </section>
+
+      <!-- Compras na Fatura -->
+      <section aria-label="Compras na fatura" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Compras na fatura</h2>
+          <span id="invoice-items-count" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">4 compras</span>
+        </div>
+
+        <!-- Lista Nubank -->
+        <!-- COMPONENT: list-two-line -->
+        <ul id="list-nubank" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-light-surface-container-lowest rounded-xl p-gutter-sm shadow-[0_8px_24px_-4px_rgba(25,28,27,0.06)] divide-y divide-light-surface-container">
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-secondary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">lunch_dining</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">iFood Pedido</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alimentação • 24 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 64,90" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 64,90</span>
+          </li>
+
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">directions_car</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Uber Centro</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Transporte • 24 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 34,20" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 34,20</span>
+          </li>
+
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Amazon Brasil</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Parcela 2 de 4 • 19 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 289,90" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 289,90</span>
+          </li>
+
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">local_pharmacy</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Farmácia Drogasil</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Saúde • 18 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 142,50" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 142,50</span>
+          </li>
+        </ul>
+
+        <!-- Lista Itaú (hidden por padrão) -->
+        <ul id="list-itau" hidden data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line" class="bg-light-surface-container-lowest rounded-xl p-gutter-sm shadow-[0_8px_24px_-4px_rgba(25,28,27,0.06)] divide-y divide-light-surface-container">
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-on-surface-variant inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">movie</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Streaming e Música</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Assinatura • 15 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 74,90" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 74,90</span>
+          </li>
+
+          <li class="px-gutter-md py-gutter-md flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <span class="w-10 h-10 rounded-md bg-light-surface-container-low text-light-secondary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                <span class="material-symbols-outlined text-[20px]">restaurant</span>
+              </span>
+              <div class="flex flex-col min-w-0">
+                <span data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Mercado Hortifruti</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Alimentação • 10 dez</span>
+              </div>
+            </div>
+            <span data-sensitive data-real="R$ 337,10" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums shrink-0">R$ 337,10</span>
+          </li>
+        </ul>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (Matches PainelDeSaldoEGastos shell) -->
+    <div class="fixed bottom-24 right-5 z-40 max-w-[430px]">
+      <!-- COMPONENT: button-primary -->
+      <a href="../adicionar-transacao/AdicionarTransacao.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" aria-label="Registrar novo lançamento" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary shadow-[0_10px_24px_-4px_rgba(0,82,48,0.35)] hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+      </a>
+    </div>
+
+    <!-- Bottom Navigation Bar (Matches PainelDeSaldoEGastos shell verbatim, Cartões active) -->
+    <nav aria-label="Navegação principal" class="fixed bottom-0 inset-x-0 z-30 max-w-[430px] mx-auto bg-light-surface-container-lowest border-t border-light-surface-container px-gutter-md py-gutter-sm grid grid-cols-4 items-center">
+      <a href="../painel-saldo-gastos/PainelDeSaldoEGastos.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Início</span>
+      </a>
+      <a href="../extrato-lancamentos/ExtratoELancamentos.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Extrato</span>
+      </a>
+      <a href="../orcamentos-metas/OrcamentosEMetas.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">pie_chart</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Orçamentos</span>
+      </a>
+      <a href="#cartoes" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">credit_card</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Cartões</span>
+      </a>
+    </nav>
+
+    <!-- Pay Invoice Bottom Sheet (hidden by default) -->
+    <div id="pay-modal" hidden class="fixed inset-0 z-50 max-w-[430px] mx-auto bg-light-on-surface/40 flex items-end justify-center">
+      <div class="w-full bg-light-surface-container-lowest rounded-t-xl p-page-margin flex flex-col gap-gutter-lg shadow-[0_-8px_32px_rgba(25,28,27,0.12)]">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Pagar fatura</h2>
+          <button type="button" id="close-pay-modal" aria-label="Fechar" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <div class="bg-light-surface-container-low rounded-lg p-gutter-lg flex items-center justify-between">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Valor total</span>
+            <span id="pay-modal-amount" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface tabular-nums">R$ 1.248,90</span>
+          </div>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Debitar de</span>
+            <select class="w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <option selected>Conta Principal (Saldo: R$ 2.840,50)</option>
+            </select>
+          </label>
+          <button type="button" id="confirm-pay" class="w-full py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Confirmar pagamento</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-visibility');
+      const visIcon = document.getElementById('visibility-icon');
+      let hidden = false;
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          hidden = !hidden;
+          toggleBtn.setAttribute('aria-pressed', String(hidden));
+          visIcon.textContent = hidden ? 'visibility_off' : 'visibility';
+          document.querySelectorAll('[data-sensitive]').forEach(function (el) {
+            el.textContent = hidden ? '••••' : el.getAttribute('data-real');
+          });
+        });
+      }
+
+      const cardData = {
+        nubank: {
+          title: 'Fatura atual • Nubank',
+          amount: 'R$ 1.248,90',
+          status: 'Aberta',
+          barWidth: '28%',
+          available: 'Disponível: R$ 3.251,10',
+          total: 'Limite: R$ 4.500,00',
+          close: '29 dez',
+          due: '05 jan',
+          count: '4 compras'
+        },
+        itau: {
+          title: 'Fatura atual • Itaú Click',
+          amount: 'R$ 412,00',
+          status: 'Aberta',
+          barWidth: '16%',
+          available: 'Disponível: R$ 2.088,00',
+          total: 'Limite: R$ 2.500,00',
+          close: '05 jan',
+          due: '12 jan',
+          count: '2 compras'
+        }
+      };
+
+      const cardTabs = document.querySelectorAll('.card-tab');
+      const listNubank = document.getElementById('list-nubank');
+      const listItau = document.getElementById('list-itau');
+      const invTitle = document.getElementById('invoice-title');
+      const invAmount = document.getElementById('invoice-amount');
+      const limitBar = document.getElementById('limit-bar');
+      const limitAvail = document.getElementById('limit-available');
+      const limitTotal = document.getElementById('limit-total');
+      const invClose = document.getElementById('invoice-close');
+      const invDue = document.getElementById('invoice-due');
+      const invCount = document.getElementById('invoice-items-count');
+      const payModalAmount = document.getElementById('pay-modal-amount');
+
+      cardTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const key = tab.getAttribute('data-card-select');
+          const d = cardData[key];
+          cardTabs.forEach(function (t) {
+            const active = t === tab;
+            t.setAttribute('aria-pressed', String(active));
+            t.className = active
+              ? 'card-tab h-full bg-light-primary text-light-on-primary rounded-xl p-gutter-lg shadow-[0_8px_24px_-4px_rgba(0,82,48,0.2)] flex flex-col justify-between gap-gutter-md text-left transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary'
+              : 'card-tab h-full bg-light-surface-container-lowest text-light-on-surface rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low flex flex-col justify-between gap-gutter-md text-left transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+          });
+
+          if (invTitle) invTitle.textContent = d.title;
+          if (invAmount) {
+            invAmount.setAttribute('data-real', d.amount);
+            if (!hidden) invAmount.textContent = d.amount;
+          }
+          if (limitBar) limitBar.style.width = d.barWidth;
+          if (limitAvail) {
+            limitAvail.setAttribute('data-real', d.available);
+            if (!hidden) limitAvail.textContent = d.available;
+          }
+          if (limitTotal) {
+            limitTotal.setAttribute('data-real', d.total);
+            if (!hidden) limitTotal.textContent = d.total;
+          }
+          if (invClose) invClose.textContent = d.close;
+          if (invDue) invDue.textContent = d.due;
+          if (invCount) invCount.textContent = d.count;
+          if (payModalAmount) payModalAmount.textContent = d.amount;
+          if (listNubank) listNubank.hidden = key !== 'nubank';
+          if (listItau) listItau.hidden = key !== 'itau';
+        });
+      });
+
+      const payModal = document.getElementById('pay-modal');
+      const payBtn = document.getElementById('pay-invoice-btn');
+      const closePay = document.getElementById('close-pay-modal');
+      const confirmPay = document.getElementById('confirm-pay');
+
+      if (payBtn && payModal) payBtn.addEventListener('click', function () { payModal.hidden = false; });
+      if (closePay && payModal) closePay.addEventListener('click', function () { payModal.hidden = true; });
+      if (confirmPay && payModal) confirmPay.addEventListener('click', function () { payModal.hidden = true; });
+    })();
+  </script>
+
+
+</body></html>

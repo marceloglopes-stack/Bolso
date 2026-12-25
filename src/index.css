@@ -1,0 +1,219 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-primary: var(--bolso-primary);
+  --color-on-primary: var(--bolso-on-primary);
+  --color-primary-container: var(--bolso-primary-container);
+  --color-on-primary-container: var(--bolso-on-primary-container);
+
+  --color-secondary: var(--bolso-secondary);
+  --color-on-secondary: var(--bolso-on-secondary);
+  --color-secondary-container: var(--bolso-secondary-container);
+  --color-on-secondary-container: var(--bolso-on-secondary-container);
+
+  --color-tertiary: var(--bolso-tertiary);
+  --color-on-tertiary: var(--bolso-on-tertiary);
+  --color-tertiary-container: var(--bolso-tertiary-container);
+  --color-on-tertiary-container: var(--bolso-on-tertiary-container);
+
+  --color-error: var(--bolso-error);
+  --color-on-error: var(--bolso-on-error);
+  --color-error-container: var(--bolso-error-container);
+  --color-on-error-container: var(--bolso-on-error-container);
+
+  --color-surface: var(--bolso-surface);
+  --color-surface-dim: var(--bolso-surface-dim);
+  --color-surface-bright: var(--bolso-surface-bright);
+  --color-surface-container-lowest: var(--bolso-surface-container-lowest);
+  --color-surface-container-low: var(--bolso-surface-container-low);
+  --color-surface-container: var(--bolso-surface-container);
+  --color-surface-container-high: var(--bolso-surface-container-high);
+  --color-surface-container-highest: var(--bolso-surface-container-highest);
+  --color-surface-variant: var(--bolso-surface-variant);
+
+  --color-on-surface: var(--bolso-on-surface);
+  --color-on-surface-variant: var(--bolso-on-surface-variant);
+  --color-outline: var(--bolso-outline);
+  --color-outline-variant: var(--bolso-outline-variant);
+  --color-inverse-surface: var(--bolso-inverse-surface);
+  --color-inverse-on-surface: var(--bolso-inverse-on-surface);
+}
+
+:root {
+  --bolso-primary: #005230;
+  --bolso-on-primary: #FFFFFF;
+  --bolso-primary-container: #146C43;
+  --bolso-on-primary-container: #FFFFFF;
+
+  --bolso-secondary: #974800;
+  --bolso-on-secondary: #FFFFFF;
+  --bolso-secondary-container: #FF9244;
+  --bolso-on-secondary-container: #311300;
+
+  --bolso-tertiary: #782E35;
+  --bolso-on-tertiary: #FFFFFF;
+  --bolso-tertiary-container: #96454B;
+  --bolso-on-tertiary-container: #FFFFFF;
+
+  --bolso-error: #BA1A1A;
+  --bolso-on-error: #FFFFFF;
+  --bolso-error-container: #FFDAD6;
+  --bolso-on-error-container: #93000A;
+
+  --bolso-surface: #F8FAF7;
+  --bolso-surface-dim: #D8DBD8;
+  --bolso-surface-bright: #FFFFFF;
+  --bolso-surface-container-lowest: #FFFFFF;
+  --bolso-surface-container-low: #F2F4F1;
+  --bolso-surface-container: #ECEEEB;
+  --bolso-surface-container-high: #E7E9E6;
+  --bolso-surface-container-highest: #E1E3E0;
+  --bolso-surface-variant: #DBE5DB;
+
+  --bolso-on-surface: #191C1B;
+  --bolso-on-surface-variant: #3F4941;
+  --bolso-outline: #6F7A71;
+  --bolso-outline-variant: #BFC9BF;
+  --bolso-inverse-surface: #2E312F;
+  --bolso-inverse-on-surface: #EFF1EE;
+}
+
+.dark {
+  --bolso-primary: #86D8A5;
+  --bolso-on-primary: #00391F;
+  --bolso-primary-container: #146C43;
+  --bolso-on-primary-container: #C1FFD5;
+
+  --bolso-secondary: #FFB689;
+  --bolso-on-secondary: #512400;
+  --bolso-secondary-container: #AE5401;
+  --bolso-on-secondary-container: #FFEDE3;
+
+  --bolso-tertiary: #FFB3B5;
+  --bolso-on-tertiary: #5B1820;
+  --bolso-tertiary-container: #96454B;
+  --bolso-on-tertiary-container: #FFEDEC;
+
+  --bolso-error: #FFB4AB;
+  --bolso-on-error: #690005;
+  --bolso-error-container: #93000A;
+  --bolso-on-error-container: #FFDAD6;
+
+  --bolso-surface: #111413;
+  --bolso-surface-dim: #111413;
+  --bolso-surface-bright: #373A38;
+  --bolso-surface-container-lowest: #161A18;
+  --bolso-surface-container-low: #1D211F;
+  --bolso-surface-container: #232725;
+  --bolso-surface-container-high: #2A2F2C;
+  --bolso-surface-container-highest: #323734;
+  --bolso-surface-variant: #253A2E;
+
+  --bolso-on-surface: #E6E8E5;
+  --bolso-on-surface-variant: #B8C2B9;
+  --bolso-outline: #89938A;
+  --bolso-outline-variant: #3A423C;
+  --bolso-inverse-surface: #E1E3E0;
+  --bolso-inverse-on-surface: #2E312F;
+}
+
+@layer base {
+  html {
+    background-color: var(--bolso-surface);
+    color: var(--bolso-on-surface);
+    font-family: var(--font-body);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.shadow-bolso {
+  box-shadow: 0 8px 24px -6px rgba(25, 28, 27, 0.06);
+}
+
+.dark .shadow-bolso {
+  box-shadow: 0 10px 28px -8px rgba(0, 0, 0, 0.42);
+}
+
+.shadow-bolso-soft {
+  box-shadow: 0 4px 12px rgba(25, 28, 27, 0.05);
+}
+
+.dark .shadow-bolso-soft {
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+}
+
+.shadow-bolso-primary {
+  box-shadow: 0 10px 24px -6px rgba(0, 82, 48, 0.3);
+}
+
+.dark .shadow-bolso-primary {
+  box-shadow: 0 10px 26px -6px rgba(134, 216, 165, 0.22);
+}
+
+progress.bolso-progress {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 9999px;
+  overflow: hidden;
+  background-color: var(--bolso-surface-container);
+}
+
+progress.bolso-progress::-webkit-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--bolso-surface-container);
+}
+
+progress.bolso-progress::-webkit-progress-value {
+  border-radius: 9999px;
+  background-color: var(--bolso-primary);
+  transition: width 300ms ease;
+}
+
+progress.bolso-progress::-moz-progress-bar {
+  border-radius: 9999px;
+  background-color: var(--bolso-primary);
+  transition: width 300ms ease;
+}
+
+progress.bolso-progress[data-tone="warning"]::-webkit-progress-value {
+  background-color: var(--bolso-secondary);
+}
+
+progress.bolso-progress[data-tone="warning"]::-moz-progress-bar {
+  background-color: var(--bolso-secondary);
+}
+
+progress.bolso-progress[data-tone="danger"]::-webkit-progress-value {
+  background-color: var(--bolso-error);
+}
+
+progress.bolso-progress[data-tone="danger"]::-moz-progress-bar {
+  background-color: var(--bolso-error);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

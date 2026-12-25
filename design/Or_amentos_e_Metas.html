@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orçamentos e Metas — Bolso</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="577c28c655e7f912===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#005230',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#146C43',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#974800',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FF9244',
+        'light-on-secondary-container': '#311300',
+        'light-tertiary': '#782E35',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#96454B',
+        'light-on-tertiary-container': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FAF7',
+        'light-on-background': '#191C1B',
+        'light-surface': '#F8FAF7',
+        'light-surface-dim': '#D8DBD8',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F1',
+        'light-surface-container': '#ECEEEB',
+        'light-surface-container-high': '#E7E9E6',
+        'light-surface-container-highest': '#E1E3E0',
+        'light-on-surface': '#191C1B',
+        'light-surface-variant': '#DBE5DB',
+        'light-on-surface-variant': '#3F4941',
+        'light-outline': '#6F7A71',
+        'light-outline-variant': '#BFC9BF',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#EFF1EE',
+        'light-inverse-primary': '#86D8A5',
+        'dark-primary': '#86D8A5',
+        'dark-on-primary': '#00391F',
+        'dark-primary-container': '#146C43',
+        'dark-on-primary-container': '#C1FFD5',
+        'dark-secondary': '#FFB689',
+        'dark-on-secondary': '#512400',
+        'dark-secondary-container': '#AE5401',
+        'dark-on-secondary-container': '#FFEDE3',
+        'dark-tertiary': '#FFB3B5',
+        'dark-on-tertiary': '#5B1820',
+        'dark-tertiary-container': '#96454B',
+        'dark-on-tertiary-container': '#FFEDEC',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111413',
+        'dark-on-background': '#E1E3E0',
+        'dark-surface': '#111413',
+        'dark-surface-dim': '#111413',
+        'dark-surface-bright': '#373A38',
+        'dark-surface-container-lowest': '#0C0F0E',
+        'dark-surface-container-low': '#191C1B',
+        'dark-surface-container': '#1D201F',
+        'dark-surface-container-high': '#272B29',
+        'dark-surface-container-highest': '#323534',
+        'dark-on-surface': '#E1E3E0',
+        'dark-surface-variant': '#3F4941',
+        'dark-on-surface-variant': '#BFC9BF',
+        'dark-outline': '#89938A',
+        'dark-outline-variant': '#3F4941',
+        'dark-inverse-surface': '#E1E3E0',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#146C43',
+      },
+      borderRadius: {
+        'xs': '8px',
+        'sm': '10px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'page-margin': '20px',
+        'section': '28px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.25px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[430px] mx-auto bg-light-surface flex flex-col relative">
+
+    <!-- Top Header (Matches PainelDeSaldoEGastos shell) -->
+    <header class="px-page-margin pt-gutter-xl pb-gutter-md flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col min-w-0">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Planejamento</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-on-surface">Orçamentos</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- COMPONENT: chip-with-icon -->
+        <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" id="month-selector" aria-label="Selecionar mês: Dezembro" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-[0_4px_12px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span class="material-symbols-outlined text-[18px] text-light-primary" aria-hidden="true">calendar_month</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Dezembro</span>
+          <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant" aria-hidden="true">expand_more</span>
+        </button>
+
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" id="toggle-visibility" aria-label="Ocultar valores" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container-lowest text-light-on-surface shadow-[0_4px_12px_rgba(25,28,27,0.05)] hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <span id="visibility-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="px-page-margin pb-28 flex flex-col gap-gutter-xl">
+
+      <!-- Card Geral de Orçamento do Mês -->
+      <!-- COMPONENT: card-elevated -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" aria-label="Limite mensal geral" class="bg-light-surface-container-lowest rounded-xl p-page-margin shadow-[0_8px_24px_-4px_rgba(25,28,27,0.06)] flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Limite de dezembro</span>
+            <p data-sensitive data-real="R$ 1.420,50" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface tabular-nums">R$ 1.420,50</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">disponíveis para os próximos 6 dias</span>
+          </div>
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-light-surface-variant text-light-primary shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">64% usado</span>
+          </span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="w-full h-3 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="64% do orçamento mensal utilizado">
+            <div class="h-full w-[64%] rounded-full bg-light-primary transition-all duration-surface-enter"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+            <span data-sensitive data-real="Gasto: R$ 2.579,50" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Gasto: R$ 2.579,50</span>
+            <span data-sensitive data-real="Teto: R$ 4.000,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Teto: R$ 4.000,00</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Limites por Categoria -->
+      <section aria-label="Limites por categoria" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Limites</h2>
+
+          <div class="flex items-center gap-gutter-xs bg-light-surface-container-low p-gutter-xs rounded-full" role="group" aria-label="Período dos limites">
+            <!-- COMPONENT: chip-action -->
+            <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-budget-period="semana" class="budget-period-btn px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Semana</span>
+            </button>
+
+            <!-- COMPONENT: chip-filter-selected -->
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-budget-period="mes" class="budget-period-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm">Mês</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <!-- Alimentação (Atenção 84%) -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-md bg-light-secondary-container text-light-on-secondary-container inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">restaurant</span>
+                </span>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Alimentação</h3>
+                  <span data-budget-sub data-mes="Restam R$ 158,00" data-semana="Restam R$ 31,60" data-sensitive data-real="Restam R$ 158,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-secondary tabular-nums">Restam R$ 158,00</span>
+                </div>
+              </div>
+              <div class="text-right flex flex-col">
+                <span data-budget-spent data-mes="R$ 842,00" data-semana="R$ 218,40" data-sensitive data-real="R$ 842,00" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums">R$ 842,00</span>
+                <span data-budget-cap data-mes="de R$ 1.000,00" data-semana="de R$ 250,00" data-sensitive data-real="de R$ 1.000,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">de R$ 1.000,00</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="84" aria-valuemin="0" aria-valuemax="100" aria-label="Alimentação: 84% do limite">
+              <div class="h-full w-[84%] rounded-full bg-light-secondary"></div>
+            </div>
+          </article>
+
+          <!-- Moradia (75%) -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-md bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">home</span>
+                </span>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Moradia</h3>
+                  <span data-budget-sub data-mes="Restam R$ 380,00" data-semana="Restam R$ 190,00" data-sensitive data-real="Restam R$ 380,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Restam R$ 380,00</span>
+                </div>
+              </div>
+              <div class="text-right flex flex-col">
+                <span data-budget-spent data-mes="R$ 1.120,00" data-semana="R$ 184,90" data-sensitive data-real="R$ 1.120,00" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums">R$ 1.120,00</span>
+                <span data-budget-cap data-mes="de R$ 1.500,00" data-semana="de R$ 375,00" data-sensitive data-real="de R$ 1.500,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">de R$ 1.500,00</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100" aria-label="Moradia: 75% do limite">
+              <div class="h-full w-[75%] rounded-full bg-light-primary"></div>
+            </div>
+          </article>
+
+          <!-- Transporte (62%) -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-md bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">directions_car</span>
+                </span>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Transporte</h3>
+                  <span data-budget-sub data-mes="Restam R$ 189,60" data-semana="Restam R$ 50,80" data-sensitive data-real="Restam R$ 189,60" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">Restam R$ 189,60</span>
+                </div>
+              </div>
+              <div class="text-right flex flex-col">
+                <span data-budget-spent data-mes="R$ 310,40" data-semana="R$ 74,20" data-sensitive data-real="R$ 310,40" data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface tabular-nums">R$ 310,40</span>
+                <span data-budget-cap data-mes="de R$ 500,00" data-semana="de R$ 125,00" data-sensitive data-real="de R$ 500,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">de R$ 500,00</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" aria-label="Transporte: 62% do limite">
+              <div class="h-full w-[62%] rounded-full bg-light-primary"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Metas de Economia -->
+      <section aria-label="Metas de economia" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Metas</h2>
+          <button type="button" id="open-goal-modal" class="inline-flex items-center gap-gutter-xs text-light-primary hover:underline focus-visible:outline-none">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Nova meta</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 gap-gutter-md">
+          <!-- Meta 1 -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-md bg-light-surface-variant text-light-primary inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">shield</span>
+                </span>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Reserva de emergência</h3>
+                  <span data-sensitive data-real="R$ 3.200,00 de R$ 5.000,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">R$ 3.200,00 de R$ 5.000,00</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary tabular-nums">64%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Reserva de emergência: 64%">
+              <div class="h-full w-[64%] rounded-full bg-light-primary"></div>
+            </div>
+          </article>
+
+          <!-- Meta 2 -->
+          <article class="bg-light-surface-container-lowest rounded-xl p-gutter-lg shadow-[0_6px_20px_-4px_rgba(25,28,27,0.05)] flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-md">
+                <span class="w-9 h-9 rounded-md bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center shrink-0" aria-hidden="true">
+                  <span class="material-symbols-outlined text-[18px]">flight_takeoff</span>
+                </span>
+                <div class="flex flex-col">
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface">Viagem de férias</h3>
+                  <span data-sensitive data-real="R$ 1.450,00 de R$ 3.000,00" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">R$ 1.450,00 de R$ 3.000,00</span>
+                </div>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">48%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden" role="progressbar" aria-valuenow="48" aria-valuemin="0" aria-valuemax="100" aria-label="Viagem de férias: 48%">
+              <div class="h-full w-[48%] rounded-full bg-light-primary"></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (Matches PainelDeSaldoEGastos shell) -->
+    <div class="fixed bottom-24 right-5 z-40 max-w-[430px]">
+      <!-- COMPONENT: button-primary -->
+      <a href="../adicionar-transacao/AdicionarTransacao.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" aria-label="Registrar novo lançamento" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary shadow-[0_10px_24px_-4px_rgba(0,82,48,0.35)] hover:bg-light-primary-container active:scale-95 transition-transform duration-state-change flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <span class="material-symbols-outlined text-[26px]" aria-hidden="true">add</span>
+      </a>
+    </div>
+
+    <!-- Bottom Navigation Bar (Matches PainelDeSaldoEGastos shell verbatim, Orçamentos active) -->
+    <nav aria-label="Navegação principal" class="fixed bottom-0 inset-x-0 z-30 max-w-[430px] mx-auto bg-light-surface-container-lowest border-t border-light-surface-container px-gutter-md py-gutter-sm grid grid-cols-4 items-center">
+      <a href="../painel-saldo-gastos/PainelDeSaldoEGastos.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Início</span>
+      </a>
+      <a href="../extrato-lancamentos/ExtratoELancamentos.html" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">receipt_long</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Extrato</span>
+      </a>
+      <a href="#orcamentos" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-primary">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pie_chart</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Orçamentos</span>
+      </a>
+      <a href="#cartoes" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">credit_card</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Cartões</span>
+      </a>
+    </nav>
+
+    <!-- Nova Meta Bottom Sheet (hidden by default) -->
+    <div id="goal-modal" hidden class="fixed inset-0 z-50 max-w-[430px] mx-auto bg-light-on-surface/40 flex items-end justify-center">
+      <div class="w-full bg-light-surface-container-lowest rounded-t-xl p-page-margin flex flex-col gap-gutter-lg shadow-[0_-8px_32px_rgba(25,28,27,0.12)]">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Nova meta</h2>
+          <button type="button" id="close-goal-modal" aria-label="Fechar" class="w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Nome da meta</span>
+            <input type="text" placeholder="Ex.: Notebook novo, Reserva..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Valor alvo</span>
+            <input type="text" value="R$ 2.000,00" class="w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-lg py-gutter-md font-display text-headline-md text-light-on-surface tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </label>
+          <button type="button" id="save-goal" class="w-full py-gutter-md rounded-md bg-light-primary text-light-on-primary font-label hover:bg-light-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Criar meta</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-visibility');
+      const visIcon = document.getElementById('visibility-icon');
+      let hidden = false;
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          hidden = !hidden;
+          toggleBtn.setAttribute('aria-pressed', String(hidden));
+          visIcon.textContent = hidden ? 'visibility_off' : 'visibility';
+          document.querySelectorAll('[data-sensitive]').forEach(function (el) {
+            el.textContent = hidden ? '••••' : el.getAttribute('data-real');
+          });
+        });
+      }
+
+      const periodBtns = document.querySelectorAll('.budget-period-btn');
+      periodBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const period = btn.getAttribute('data-budget-period');
+          periodBtns.forEach(function (b) {
+            const active = b === btn;
+            b.setAttribute('aria-pressed', String(active));
+            b.className = active
+              ? 'budget-period-btn px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change'
+              : 'budget-period-btn px-gutter-md py-gutter-xs rounded-full text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change';
+          });
+          document.querySelectorAll('[data-budget-spent], [data-budget-cap], [data-budget-sub]').forEach(function (el) {
+            const val = el.getAttribute('data-' + period);
+            if (val) {
+              el.setAttribute('data-real', val);
+              if (!hidden) el.textContent = val;
+            }
+          });
+        });
+      });
+
+      const goalModal = document.getElementById('goal-modal');
+      const openGoal = document.getElementById('open-goal-modal');
+      const closeGoal = document.getElementById('close-goal-modal');
+      const saveGoal = document.getElementById('save-goal');
+
+      if (openGoal && goalModal) openGoal.addEventListener('click', function () { goalModal.hidden = false; });
+      if (closeGoal && goalModal) closeGoal.addEventListener('click', function () { goalModal.hidden = true; });
+      if (saveGoal && goalModal) saveGoal.addEventListener('click', function () { goalModal.hidden = true; });
+    })();
+  </script>
+
+
+</body></html>
