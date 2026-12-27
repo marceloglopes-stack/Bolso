@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { Toast } from './components/Modal';
 import { PinLockOverlay } from './components/PinLockOverlay';
+import { OfflineIndicator } from './components/PWAInstallControl';
 import { useBolsoStore } from './hooks/useBolsoStore';
 import { AddAccountScreen } from './screens/AddAccountScreen';
 import { AddCardScreen } from './screens/AddCardScreen';
@@ -172,6 +173,7 @@ export default function App() {
     return (
       <>
         <Toast message={store.toastMessage} />
+        <OfflineIndicator />
         <PinLockOverlay
           user={state.user}
           pinHash={state.user.pinHash}
@@ -189,6 +191,7 @@ export default function App() {
   return (
     <>
       <Toast message={store.toastMessage} />
+      <OfflineIndicator />
 
       <AppShell
         activeScreen={screen}

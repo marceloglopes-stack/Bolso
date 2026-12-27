@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Switch } from '../components/Modal';
 import { PinActionModal, type PinModalMode } from '../components/PinModals';
+import { PWAInstallSettingsRow } from '../components/PWAInstallControl';
 import {
   AccountsManagerModal,
   CategoriesManagerModal,
@@ -184,6 +185,8 @@ export function SettingsScreen({
               </div>
             </div>
           </li>
+
+          <PWAInstallSettingsRow />
         </ul>
       </section>
 

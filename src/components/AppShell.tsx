@@ -10,6 +10,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import type { ScreenId, UserProfile } from '../types/bolso';
+import { PWAInstallButton } from './PWAInstallControl';
 
 interface AppShellProps {
   activeScreen: ScreenId;
@@ -120,20 +121,24 @@ export function AppShell({
           </nav>
         </div>
 
-        {/* User Footer Card */}
-        <button
-          type="button"
-          onClick={() => onNavigate('settings')}
-          className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-        >
-          <span className="w-10 h-10 rounded-full bg-primary text-on-primary text-sm font-headline font-bold inline-flex items-center justify-center shrink-0">
-            {user.initials}
-          </span>
-          <span className="flex flex-col min-w-0">
-            <span className="text-sm font-semibold text-on-surface truncate">{user.name}</span>
-            <span className="text-xs text-on-surface-variant truncate">{user.email}</span>
-          </span>
-        </button>
+        <div className="flex flex-col gap-3">
+          <PWAInstallButton />
+
+          {/* User Footer Card */}
+          <button
+            type="button"
+            onClick={() => onNavigate('settings')}
+            className="flex items-center gap-3 p-2.5 rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+          >
+            <span className="w-10 h-10 rounded-full bg-primary text-on-primary text-sm font-headline font-bold inline-flex items-center justify-center shrink-0">
+              {user.initials}
+            </span>
+            <span className="flex flex-col min-w-0">
+              <span className="text-sm font-semibold text-on-surface truncate">{user.name}</span>
+              <span className="text-xs text-on-surface-variant truncate">{user.email}</span>
+            </span>
+          </button>
+        </div>
       </aside>
 
       {/* Main Content Area */}
