@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Landmark, PiggyBank, Wallet } from 'lucide-react';
+import { Landmark, PiggyBank, Trash2, Wallet } from 'lucide-react';
 import {
   CurrencyHeroInput,
   FIELD_INPUT_CLASS,
@@ -7,28 +7,55 @@ import {
 } from '../components/FormPrimitives';
 import { Switch } from '../components/Modal';
 import type { Account, AccountType } from '../types/bolso';
-import { parseBRLInput } from '../utils/format';
+import { formatBRLInput, parseBRLInput } from '../utils/format';
+
+const INSTITUTION_OPTIONS = [
+  { value: 'Nubank', label: 'Nubank' },
+  { value: 'Itaú', label: 'Itaú' },
+  { value: 'Banco Inter', label: 'Banco Inter' },
+  { value: 'Banco do Brasil', label: 'Banco do Brasil' },
+  { value: 'Dinheiro em espécie', label: 'Dinheiro em espécie / Outra' },
+];
 
 interface AddAccountScreenProps {
-  onSave: (acc: Omit<Account, 'id'>) => void;
+  editingAccount?: Account | null;
+  canDelete?: boolean;
+  onSave: (acc: Omit<Account, 'id'>, existingId?: string) => void;
+  onDelete?: (accountId: string) => void;
 }
 
-export function AddAccountScreen({ onSave }: AddAccountScreenProps) {
-  const [balanceRaw, setBalanceRaw] = useState('1.250,00');
-  const [type, setType] = useState<AccountType>('Conta corrente');
-  const [name, setName] = useState('Conta Nubank');
-  const [institution, setInstitution] = useState('Nubank');
-  const [includeInDashboard, setIncludeInDashboard] = useState(true);
+export function AddAccountScreen({
+  editingAccount = null,
+  canDelete = false,
+  onSave,
+  onDelete,
+}: AddAccountScreenProps) {
+  const [balanceRaw, setBalanceRaw] = useState(() =>
+    editingAccount ? formatBRLInput(editingAccount.initialBalance) : '1.250,00'
+  );
+  const [type, setType] = useState<AccountType>(editingAccount?.type ?? 'Conta corrente');
+  const [name, setName] = useState(editingAccount?.name ?? 'Conta Nubank');
+  const [institution, setInstitution] = useState(editingAccount?.institution ?? 'Nubank');
+  const [includeInDashboard, setIncludeInDashboard] = useState(
+    editingAccount?.includeInDashboard ?? true
+  );
+
+  const institutionOptions = INSTITUTION_OPTIONS.some((o) => o.value === institution)
+    ? INSTITUTION_OPTIONS
+    : [{ value: institution, label: institution }, ...INSTITUTION_OPTIONS];
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSave({
-      name: name.trim() || 'Nova conta',
-      institution,
-      type,
-      initialBalance: parseBRLInput(balanceRaw),
-      includeInDashboard,
-    });
+    onSave(
+      {
+        name: name.trim() || 'Nova conta',
+        institution,
+        type,
+        initialBalance: parseBRLInput(balanceRaw),
+        includeInDashboard,
+      },
+      editingAccount?.id
+    );
   };
 
   return (
@@ -104,11 +131,11 @@ export function AddAccountScreen({ onSave }: AddAccountScreenProps) {
             onChange={(e) => setInstitution(e.target.value)}
             className={FIELD_INPUT_CLASS}
           >
-            <option value="Nubank">Nubank</option>
-            <option value="Itaú">Itaú</option>
-            <option value="Banco Inter">Banco Inter</option>
-            <option value="Banco do Brasil">Banco do Brasil</option>
-            <option value="Dinheiro em espécie">Dinheiro em espécie / Outra</option>
+            {institutionOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -127,9 +154,20 @@ export function AddAccountScreen({ onSave }: AddAccountScreenProps) {
             label="Incluir no saldo do painel"
           />
         </div>
+
+        {editingAccount && canDelete && onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(editingAccount.id)}
+            className="mt-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-error hover:underline cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Excluir esta conta</span>
+          </button>
+        )}
       </section>
 
-      <FormFooter label="Salvar conta" />
+      <FormFooter label={editingAccount ? 'Salvar alterações' : 'Salvar conta'} />
     </form>
   );
 }

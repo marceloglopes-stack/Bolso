@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CreditCard as CreditCardIcon, Plus, Trash2 } from 'lucide-react';
+import { CreditCard as CreditCardIcon, Pencil, Plus, Trash2 } from 'lucide-react';
 import { FIELD_INPUT_CLASS, FIELD_INPUT_NUM_CLASS } from './FormPrimitives';
 import { CategoryIcon } from './Icons';
 import { Modal } from './Modal';
@@ -127,7 +127,9 @@ interface AccountsManagerModalProps {
   cards: CreditCard[];
   getAccountBalance: (accountId: string) => number;
   onClose: () => void;
+  onEditAccount: (account: Account) => void;
   onDeleteAccount: (accountId: string) => void;
+  onEditCard: (card: CreditCard) => void;
   onDeleteCard: (cardId: string) => void;
   onNavigate: (screen: ScreenId) => void;
 }
@@ -160,7 +162,9 @@ export function AccountsManagerModal({
   cards,
   getAccountBalance,
   onClose,
+  onEditAccount,
   onDeleteAccount,
+  onEditCard,
   onDeleteCard,
   onNavigate,
 }: AccountsManagerModalProps) {
@@ -185,16 +189,29 @@ export function AccountsManagerModal({
                     {acc.institution} · {formatBRL(getAccountBalance(acc.id))}
                   </span>
                 </div>
-                {accounts.length > 1 && (
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => onDeleteAccount(acc.id)}
-                    aria-label={`Excluir ${acc.name}`}
-                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error inline-flex items-center justify-center cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      onEditAccount(acc);
+                    }}
+                    aria-label={`Editar ${acc.name}`}
+                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-variant inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                )}
+                  {accounts.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteAccount(acc.id)}
+                      aria-label={`Excluir ${acc.name}`}
+                      className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -223,16 +240,29 @@ export function AccountsManagerModal({
                     </span>
                   </div>
                 </div>
-                {cards.length > 1 && (
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => onDeleteCard(card.id)}
-                    aria-label={`Excluir ${card.name}`}
-                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error inline-flex items-center justify-center cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      onEditCard(card);
+                    }}
+                    aria-label={`Editar ${card.name}`}
+                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-variant inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                )}
+                  {cards.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteCard(card.id)}
+                      aria-label={`Excluir ${card.name}`}
+                      className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </li>
             ))}
           </ul>
@@ -246,6 +276,7 @@ interface CategoriesManagerModalProps {
   open: boolean;
   categories: Category[];
   onClose: () => void;
+  onEditCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: string) => void;
   onNavigate: (screen: ScreenId) => void;
 }
@@ -254,6 +285,7 @@ export function CategoriesManagerModal({
   open,
   categories,
   onClose,
+  onEditCategory,
   onDeleteCategory,
   onNavigate,
 }: CategoriesManagerModalProps) {
@@ -292,16 +324,29 @@ export function CategoriesManagerModal({
                     </span>
                   </div>
                 </div>
-                {!cat.isDefault && (
+                <div className="flex items-center gap-1 shrink-0">
                   <button
                     type="button"
-                    onClick={() => onDeleteCategory(cat.id)}
-                    aria-label={`Excluir categoria ${cat.name}`}
-                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error inline-flex items-center justify-center cursor-pointer"
+                    onClick={() => {
+                      onClose();
+                      onEditCategory(cat);
+                    }}
+                    aria-label={`Editar categoria ${cat.name}`}
+                    className="w-8 h-8 rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-variant inline-flex items-center justify-center transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                )}
+                  {!cat.isDefault && (
+                    <button
+                      type="button"
+                      onClick={() => onDeleteCategory(cat.id)}
+                      aria-label={`Excluir categoria ${cat.name}`}
+                      className="w-8 h-8 rounded-full text-on-surface-variant hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </li>
             );
           })}

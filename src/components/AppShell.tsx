@@ -167,46 +167,51 @@ export function AppShell({
         </div>
       </div>
 
-      {/* Mobile Floating Action Button */}
-      {isMain && (
-        <button
-          type="button"
-          onClick={onQuickAdd}
-          aria-label="Registrar novo lançamento"
-          className="lg:hidden fixed bottom-20 right-4 z-40 w-14 h-14 rounded-full bg-primary text-on-primary shadow-bolso-primary hover:bg-primary-container active:scale-95 transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-        >
-          <Plus className="w-6 h-6" strokeWidth={2.5} aria-hidden="true" />
-        </button>
-      )}
+      {/* Mobile Bottom Navigation Bar with Integrated Quick-Add Action */}
+      {isMain && (() => {
+        const renderMobileTab = (item: (typeof PRIMARY_NAV)[number]) => {
+          const Icon = item.icon;
+          const active = activeScreen === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onNavigate(item.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center justify-center gap-1 min-h-[48px] py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg cursor-pointer ${
+                active ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
+              }`}
+            >
+              <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
+              <span className="text-[11px] font-medium leading-none whitespace-nowrap">{item.label}</span>
+            </button>
+          );
+        };
 
-      {/* Mobile Bottom Navigation Bar */}
-      {isMain && (
-        <nav
-          aria-label="Navegação principal"
-          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container px-3 py-1.5"
-        >
-          <div className="max-w-[430px] mx-auto grid grid-cols-4 items-center">
-            {PRIMARY_NAV.map((item) => {
-              const Icon = item.icon;
-              const active = activeScreen === item.id;
-              return (
+        return (
+          <nav
+            aria-label="Navegação principal"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-t border-surface-container px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))]"
+          >
+            <div className="max-w-[430px] mx-auto grid grid-cols-5 items-center">
+              {PRIMARY_NAV.slice(0, 2).map(renderMobileTab)}
+
+              <div className="flex items-center justify-center">
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => onNavigate(item.id)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex flex-col items-center justify-center gap-1 min-h-[48px] py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg cursor-pointer ${
-                    active ? 'text-primary' : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
+                  onClick={onQuickAdd}
+                  aria-label="Registrar novo lançamento"
+                  className="-mt-4 w-12 h-12 rounded-full bg-primary text-on-primary shadow-bolso-primary hover:bg-primary-container active:scale-95 transition-transform flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary cursor-pointer"
                 >
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={active ? 2.4 : 1.9} aria-hidden="true" />
-                  <span className="text-[11px] font-medium leading-none whitespace-nowrap">{item.label}</span>
+                  <Plus className="w-6 h-6" strokeWidth={2.5} aria-hidden="true" />
                 </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+              </div>
+
+              {PRIMARY_NAV.slice(2).map(renderMobileTab)}
+            </div>
+          </nav>
+        );
+      })()}
     </div>
   );
 }

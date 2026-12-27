@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Banknote, CheckCircle2, CreditCard as CreditCardIcon, Plus } from 'lucide-react';
+import { Banknote, CheckCircle2, CreditCard as CreditCardIcon, Pencil, Plus } from 'lucide-react';
 import { FIELD_INPUT_CLASS } from '../components/FormPrimitives';
 import { Modal } from '../components/Modal';
 import { ProgressBar } from '../components/ProgressBar';
@@ -26,6 +26,7 @@ interface CardsScreenProps {
   getAccountBalance: (accountId: string) => number;
   onPayInvoice: (cardId: string, accountId: string, amount: number, monthKey: string) => void;
   onOpenAddCard: () => void;
+  onEditCard: (card: CreditCard) => void;
   onSelectTransaction: (tx: Transaction) => void;
   onOpenSettings: () => void;
 }
@@ -42,6 +43,7 @@ export function CardsScreen({
   getAccountBalance,
   onPayInvoice,
   onOpenAddCard,
+  onEditCard,
   onSelectTransaction,
   onOpenSettings,
 }: CardsScreenProps) {
@@ -176,14 +178,25 @@ export function CardsScreen({
                   {maskValue(formatBRL(activeStats.invoiceTotal), hideBalances)}
                 </p>
               </div>
-              <span
-                className={`inline-flex items-center gap-1 text-xs font-semibold shrink-0 whitespace-nowrap pt-0.5 ${
-                  activeStats.isPaid ? 'text-primary' : 'text-secondary'
-                }`}
-              >
-                {activeStats.isPaid && <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
-                <span>{activeStats.isPaid ? 'Paga' : 'Aberta'}</span>
-              </span>
+              <div className="flex flex-col items-end gap-1.5 shrink-0">
+                <span
+                  className={`inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap pt-0.5 ${
+                    activeStats.isPaid ? 'text-primary' : 'text-secondary'
+                  }`}
+                >
+                  {activeStats.isPaid && <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />}
+                  <span>{activeStats.isPaid ? 'Paga' : 'Aberta'}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onEditCard(activeCard)}
+                  aria-label={`Editar cartão ${activeCard.name}`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Editar</span>
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">

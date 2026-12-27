@@ -66,10 +66,20 @@ export function loadInitialState(): AppState {
         typeof userCandidate.dueReminders === 'boolean'
           ? userCandidate.dueReminders
           : INITIAL_STATE.user.dueReminders,
-      biometricLock:
-        typeof userCandidate.biometricLock === 'boolean'
-          ? userCandidate.biometricLock
-          : INITIAL_STATE.user.biometricLock,
+      pinHash:
+        typeof userCandidate.pinHash === 'string' && userCandidate.pinHash.length > 0
+          ? userCandidate.pinHash
+          : undefined,
+      pinSalt:
+        typeof userCandidate.pinSalt === 'string' && userCandidate.pinSalt.length > 0
+          ? userCandidate.pinSalt
+          : undefined,
+      pinLockEnabled:
+        userCandidate.pinLockEnabled === true &&
+        typeof userCandidate.pinHash === 'string' &&
+        userCandidate.pinHash.length > 0 &&
+        typeof userCandidate.pinSalt === 'string' &&
+        userCandidate.pinSalt.length > 0,
       darkMode:
         typeof userCandidate.darkMode === 'boolean'
           ? userCandidate.darkMode

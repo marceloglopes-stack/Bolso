@@ -188,10 +188,18 @@ export function useBolsoStore() {
   );
 
   const saveCard = useCallback(
-    (payload: Omit<CreditCard, 'id'>) => {
-      const newCard: CreditCard = { ...payload, id: generateId('card') };
-      setState((prev) => ({ ...prev, cards: [...prev.cards, newCard] }));
-      showToast(`Cartão ${newCard.name} adicionado`);
+    (payload: Omit<CreditCard, 'id'>, existingId?: string) => {
+      if (existingId) {
+        setState((prev) => ({
+          ...prev,
+          cards: prev.cards.map((c) => (c.id === existingId ? { ...payload, id: existingId } : c)),
+        }));
+        showToast(`Cartão ${payload.name} atualizado`);
+      } else {
+        const newCard: CreditCard = { ...payload, id: generateId('card') };
+        setState((prev) => ({ ...prev, cards: [...prev.cards, newCard] }));
+        showToast(`Cartão ${newCard.name} adicionado`);
+      }
     },
     [showToast]
   );
@@ -205,10 +213,20 @@ export function useBolsoStore() {
   );
 
   const saveAccount = useCallback(
-    (payload: Omit<Account, 'id'>) => {
-      const newAccount: Account = { ...payload, id: generateId('acc') };
-      setState((prev) => ({ ...prev, accounts: [...prev.accounts, newAccount] }));
-      showToast(`Conta ${newAccount.name} adicionada`);
+    (payload: Omit<Account, 'id'>, existingId?: string) => {
+      if (existingId) {
+        setState((prev) => ({
+          ...prev,
+          accounts: prev.accounts.map((a) =>
+            a.id === existingId ? { ...payload, id: existingId } : a
+          ),
+        }));
+        showToast(`Conta ${payload.name} atualizada`);
+      } else {
+        const newAccount: Account = { ...payload, id: generateId('acc') };
+        setState((prev) => ({ ...prev, accounts: [...prev.accounts, newAccount] }));
+        showToast(`Conta ${newAccount.name} adicionada`);
+      }
     },
     [showToast]
   );
@@ -236,19 +254,29 @@ export function useBolsoStore() {
   );
 
   const saveCategory = useCallback(
-    (payload: Omit<Category, 'id'>) => {
-      const slug = payload.name
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/(^-|-$)/g, '');
-      const newCat: Category = {
-        ...payload,
-        id: generateId(slug || 'cat'),
-      };
-      setState((prev) => ({ ...prev, categories: [...prev.categories, newCat] }));
-      showToast(`Categoria ${newCat.name} criada`);
+    (payload: Omit<Category, 'id'>, existingId?: string) => {
+      if (existingId) {
+        setState((prev) => ({
+          ...prev,
+          categories: prev.categories.map((c) =>
+            c.id === existingId ? { ...payload, id: existingId, isDefault: c.isDefault } : c
+          ),
+        }));
+        showToast(`Categoria ${payload.name} atualizada`);
+      } else {
+        const slug = payload.name
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+        const newCat: Category = {
+          ...payload,
+          id: generateId(slug || 'cat'),
+        };
+        setState((prev) => ({ ...prev, categories: [...prev.categories, newCat] }));
+        showToast(`Categoria ${newCat.name} criada`);
+      }
     },
     [showToast]
   );
@@ -269,8 +297,19 @@ export function useBolsoStore() {
   );
 
   const saveBudget = useCallback(
-    (payload: Omit<Budget, 'id'>) => {
+    (payload: Omit<Budget, 'id'>, existingId?: string) => {
       setState((prev) => {
+        if (existingId) {
+          const withoutConflict = prev.budgets.filter(
+            (b) => b.id === existingId || b.categoryId !== payload.categoryId
+          );
+          return {
+            ...prev,
+            budgets: withoutConflict.map((b) =>
+              b.id === existingId ? { ...payload, id: existingId } : b
+            ),
+          };
+        }
         const exists = prev.budgets.find((b) => b.categoryId === payload.categoryId);
         if (exists) {
           return {
@@ -285,7 +324,7 @@ export function useBolsoStore() {
           budgets: [...prev.budgets, { ...payload, id: generateId('bud') }],
         };
       });
-      showToast('Orçamento salvo');
+      showToast(existingId ? 'Orçamento atualizado' : 'Orçamento salvo');
     },
     [showToast]
   );
@@ -299,10 +338,18 @@ export function useBolsoStore() {
   );
 
   const saveGoal = useCallback(
-    (payload: Omit<Goal, 'id'>) => {
-      const newGoal: Goal = { ...payload, id: generateId('goal') };
-      setState((prev) => ({ ...prev, goals: [...prev.goals, newGoal] }));
-      showToast(`Meta "${newGoal.name}" criada`);
+    (payload: Omit<Goal, 'id'>, existingId?: string) => {
+      if (existingId) {
+        setState((prev) => ({
+          ...prev,
+          goals: prev.goals.map((g) => (g.id === existingId ? { ...payload, id: existingId } : g)),
+        }));
+        showToast(`Meta "${payload.name}" atualizada`);
+      } else {
+        const newGoal: Goal = { ...payload, id: generateId('goal') };
+        setState((prev) => ({ ...prev, goals: [...prev.goals, newGoal] }));
+        showToast(`Meta "${newGoal.name}" criada`);
+      }
     },
     [showToast]
   );

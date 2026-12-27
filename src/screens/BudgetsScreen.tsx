@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { CategoryIcon } from '../components/Icons';
 import { Modal } from '../components/Modal';
 import { PeriodToggle } from '../components/PeriodToggle';
@@ -26,9 +26,12 @@ interface BudgetsScreenProps {
   budgets: Budget[];
   goals: Goal[];
   onOpenAddPlan: (initialMode: 'budget' | 'goal') => void;
+  onEditBudget: (budget: Budget) => void;
   onDeleteBudget: (budgetId: string) => void;
+  onEditGoal: (goal: Goal) => void;
   onDepositGoal: (goalId: string, amount: number) => void;
   onDeleteGoal: (goalId: string) => void;
+  onUpdateGlobalLimit: (limit: number) => void;
   onOpenSettings: () => void;
 }
 
@@ -44,15 +47,21 @@ export function BudgetsScreen({
   budgets,
   goals,
   onOpenAddPlan,
+  onEditBudget,
   onDeleteBudget,
+  onEditGoal,
   onDepositGoal,
   onDeleteGoal,
+  onUpdateGlobalLimit,
   onOpenSettings,
 }: BudgetsScreenProps) {
   const [period, setPeriod] = useState<'semana' | 'mes'>('mes');
   const [depositGoalTarget, setDepositGoalTarget] = useState<Goal | null>(null);
   const [depositRaw, setDepositRaw] = useState('200,00');
   const [depositError, setDepositError] = useState<string | null>(null);
+  const [editLimitOpen, setEditLimitOpen] = useState(false);
+  const [limitRaw, setLimitRaw] = useState(() => formatBRLInput(user.monthlyGlobalLimit));
+  const [limitError, setLimitError] = useState<string | null>(null);
 
   const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
   const limit = user.monthlyGlobalLimit;
@@ -79,6 +88,23 @@ export function BudgetsScreen({
     setDepositError(null);
     onDepositGoal(depositGoalTarget.id, value);
     setDepositGoalTarget(null);
+  };
+
+  const handleOpenEditLimit = () => {
+    setLimitRaw(formatBRLInput(user.monthlyGlobalLimit));
+    setLimitError(null);
+    setEditLimitOpen(true);
+  };
+
+  const handleConfirmLimit = () => {
+    const { value, error } = validatePositiveAmount(limitRaw, 'Informe um teto maior que zero.');
+    if (error) {
+      setLimitError(error);
+      return;
+    }
+    setLimitError(null);
+    onUpdateGlobalLimit(value);
+    setEditLimitOpen(false);
   };
 
   return (
@@ -118,13 +144,24 @@ export function BudgetsScreen({
             </span>
           </div>
 
-          <span
-            className={`text-xs font-semibold tabular-nums shrink-0 whitespace-nowrap pt-0.5 ${
-              over ? 'text-error' : rawPct >= 80 ? 'text-secondary' : 'text-primary'
-            }`}
-          >
-            {rawPct}% usado
-          </span>
+          <div className="flex flex-col items-end gap-1.5 shrink-0">
+            <span
+              className={`text-xs font-semibold tabular-nums whitespace-nowrap pt-0.5 ${
+                over ? 'text-error' : rawPct >= 80 ? 'text-secondary' : 'text-primary'
+              }`}
+            >
+              {rawPct}% usado
+            </span>
+            <button
+              type="button"
+              onClick={handleOpenEditLimit}
+              aria-label="Editar limite mensal geral"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Editar</span>
+            </button>
+          </div>
         </div>
 
         <div className="flex flex-col gap-2">
@@ -222,23 +259,13 @@ export function BudgetsScreen({
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <div className="text-right flex flex-col">
-                          <span className="text-sm font-semibold text-on-surface tabular-nums">
-                            {maskValue(formatBRL(spent), hideBalances, true)}
-                          </span>
-                          <span className="text-xs text-on-surface-variant tabular-nums">
-                            de {maskValue(formatBRL(cap), hideBalances, true)}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => onDeleteBudget(budget.id)}
-                          aria-label={`Remover limite de ${cat?.name ?? 'categoria'}`}
-                          className="w-8 h-8 rounded-full text-on-surface-variant/70 hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" aria-hidden="true" />
-                        </button>
+                      <div className="text-right flex flex-col shrink-0">
+                        <span className="text-sm font-semibold text-on-surface tabular-nums">
+                          {maskValue(formatBRL(spent), hideBalances, true)}
+                        </span>
+                        <span className="text-xs text-on-surface-variant tabular-nums">
+                          de {maskValue(formatBRL(cap), hideBalances, true)}
+                        </span>
                       </div>
                     </div>
 
@@ -248,6 +275,38 @@ export function BudgetsScreen({
                       tone={exceeded ? 'danger' : warn ? 'warning' : 'primary'}
                       size="sm"
                     />
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span
+                        className={`text-xs font-medium tabular-nums ${
+                          exceeded
+                            ? 'text-error'
+                            : warn
+                            ? 'text-secondary'
+                            : 'text-on-surface-variant'
+                        }`}
+                      >
+                        {rawItemPct}% utilizado
+                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => onEditBudget(budget)}
+                          aria-label={`Editar limite de ${cat?.name ?? 'categoria'}`}
+                          className="w-8 h-8 rounded-full text-on-surface-variant/80 hover:text-primary hover:bg-surface-variant inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteBudget(budget.id)}
+                          aria-label={`Remover limite de ${cat?.name ?? 'categoria'}`}
+                          className="w-8 h-8 rounded-full text-on-surface-variant/70 hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
                   </article>
                 );
               })
@@ -325,7 +384,7 @@ export function BudgetsScreen({
                       <span className="text-xs text-on-surface-variant">
                         Prazo: {goal.deadlineLabel}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         {!done && (
                           <button
                             type="button"
@@ -334,16 +393,24 @@ export function BudgetsScreen({
                               setDepositRaw(formatBRLInput(goal.monthlyContribution || 200));
                               setDepositError(null);
                             }}
-                            className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                            className="text-xs font-semibold text-primary hover:underline mr-1 cursor-pointer"
                           >
                             + Aportar
                           </button>
                         )}
                         <button
                           type="button"
+                          onClick={() => onEditGoal(goal)}
+                          aria-label={`Editar meta ${goal.name}`}
+                          className="w-8 h-8 rounded-full text-on-surface-variant/80 hover:text-primary hover:bg-surface-variant inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => onDeleteGoal(goal.id)}
                           aria-label={`Remover meta ${goal.name}`}
-                          className="w-7 h-7 rounded-full text-on-surface-variant/70 hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
+                          className="w-8 h-8 rounded-full text-on-surface-variant/70 hover:text-error hover:bg-error-container/30 inline-flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
@@ -389,6 +456,41 @@ export function BudgetsScreen({
             className="w-full py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
           >
             Confirmar aporte
+          </button>
+        </div>
+      </Modal>
+      <Modal
+        open={editLimitOpen}
+        title="Editar limite mensal"
+        onClose={() => {
+          setLimitError(null);
+          setEditLimitOpen(false);
+        }}
+      >
+        <div className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-on-surface-variant">Teto mensal geral</span>
+            <div className="flex items-baseline gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
+              <span className="font-headline text-lg text-on-surface-variant">R$</span>
+              <input
+                type="text"
+                inputMode="decimal"
+                value={limitRaw}
+                onChange={(e) => {
+                  setLimitRaw(e.target.value);
+                  if (limitError) setLimitError(null);
+                }}
+                className="w-full bg-transparent border-0 p-0 font-display text-2xl font-bold text-on-surface tabular-nums focus:outline-none"
+              />
+            </div>
+            {limitError && <p className="text-xs font-medium text-error">{limitError}</p>}
+          </label>
+          <button
+            type="button"
+            onClick={handleConfirmLimit}
+            className="w-full py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
+          >
+            Salvar limite
           </button>
         </div>
       </Modal>

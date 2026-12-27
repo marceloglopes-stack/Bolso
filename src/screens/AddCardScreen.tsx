@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { CreditCard as CreditCardIcon } from 'lucide-react';
+import { CreditCard as CreditCardIcon, Trash2 } from 'lucide-react';
 import {
   FIELD_INPUT_CLASS,
   FIELD_INPUT_MONO_CLASS,
@@ -10,6 +10,7 @@ import {
 import type { Account, CardBrand, CreditCard } from '../types/bolso';
 import {
   formatBRL,
+  formatBRLInput,
   formatDayWithMonthShort,
   getNextMonthKey,
   parseBRLInput,
@@ -17,29 +18,56 @@ import {
   validatePositiveAmount,
 } from '../utils/format';
 
+const CLOSING_DAY_OPTIONS = [1, 5, 10, 15, 20, 25, 28, 29];
+const DUE_DAY_OPTIONS = [5, 10, 12, 15, 20, 25];
+
+function formatDayOptionLabel(day: number): string {
+  if (day === 1) return 'Todo dia 1º';
+  return `Todo dia ${String(day).padStart(2, '0')}`;
+}
+
 interface AddCardScreenProps {
   selectedMonth: string;
+  editingCard?: CreditCard | null;
+  canDelete?: boolean;
   accounts: Account[];
   getAccountBalance: (accountId: string) => number;
-  onSave: (card: Omit<CreditCard, 'id'>) => void;
+  onSave: (card: Omit<CreditCard, 'id'>, existingId?: string) => void;
+  onDelete?: (cardId: string) => void;
 }
 
 export function AddCardScreen({
   selectedMonth,
+  editingCard = null,
+  canDelete = false,
   accounts,
   getAccountBalance,
   onSave,
+  onDelete,
 }: AddCardScreenProps) {
-  const [name, setName] = useState('Cartão Inter');
-  const [brand, setBrand] = useState<CardBrand>('Mastercard');
-  const [last4, setLast4] = useState('5190');
-  const [limitRaw, setLimitRaw] = useState('3.500,00');
-  const [closingDay, setClosingDay] = useState(28);
-  const [dueDay, setDueDay] = useState(5);
-  const [debitAccountId, setDebitAccountId] = useState(() => resolveFallbackAccountId(accounts));
+  const [name, setName] = useState(editingCard?.name ?? 'Cartão Inter');
+  const [brand, setBrand] = useState<CardBrand>(editingCard?.brand ?? 'Mastercard');
+  const [last4, setLast4] = useState(editingCard?.last4 ?? '5190');
+  const [limitRaw, setLimitRaw] = useState(() =>
+    editingCard ? formatBRLInput(editingCard.limit) : '3.500,00'
+  );
+  const [closingDay, setClosingDay] = useState(editingCard?.closingDay ?? 28);
+  const [dueDay, setDueDay] = useState(editingCard?.dueDay ?? 5);
+  const [debitAccountId, setDebitAccountId] = useState(() =>
+    editingCard && accounts.some((a) => a.id === editingCard.debitAccountId)
+      ? editingCard.debitAccountId
+      : resolveFallbackAccountId(accounts)
+  );
   const [error, setError] = useState<string | null>(null);
 
   const parsedLimit = parseBRLInput(limitRaw);
+
+  const closingDayOptions = CLOSING_DAY_OPTIONS.includes(closingDay)
+    ? CLOSING_DAY_OPTIONS
+    : [...CLOSING_DAY_OPTIONS, closingDay].sort((a, b) => a - b);
+  const dueDayOptions = DUE_DAY_OPTIONS.includes(dueDay)
+    ? DUE_DAY_OPTIONS
+    : [...DUE_DAY_OPTIONS, dueDay].sort((a, b) => a - b);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -53,22 +81,34 @@ export function AddCardScreen({
     }
     setError(null);
     const digits = last4.replace(/\D/g, '').padStart(4, '0').slice(-4);
-    onSave({
-      name: name.trim() || 'Novo cartão',
-      brand,
-      last4: digits,
-      limit: validLimit,
-      closingDay,
-      dueDay,
-      debitAccountId: accounts.some((a) => a.id === debitAccountId)
-        ? debitAccountId
-        : resolveFallbackAccountId(accounts),
-      closingLabel: formatDayWithMonthShort(closingDay, selectedMonth),
-      dueLabel: formatDayWithMonthShort(dueDay, getNextMonthKey(selectedMonth)),
-      previousBalance: 0,
-      paidInvoiceMonths: [],
-      colorVariant: 'primary',
-    });
+    const nextClosingLabel =
+      editingCard && editingCard.closingDay === closingDay
+        ? editingCard.closingLabel
+        : formatDayWithMonthShort(closingDay, selectedMonth);
+    const nextDueLabel =
+      editingCard && editingCard.dueDay === dueDay
+        ? editingCard.dueLabel
+        : formatDayWithMonthShort(dueDay, getNextMonthKey(selectedMonth));
+
+    onSave(
+      {
+        name: name.trim() || 'Novo cartão',
+        brand,
+        last4: digits,
+        limit: validLimit,
+        closingDay,
+        dueDay,
+        debitAccountId: accounts.some((a) => a.id === debitAccountId)
+          ? debitAccountId
+          : resolveFallbackAccountId(accounts),
+        closingLabel: nextClosingLabel,
+        dueLabel: nextDueLabel,
+        previousBalance: editingCard?.previousBalance ?? 0,
+        paidInvoiceMonths: editingCard?.paidInvoiceMonths ?? [],
+        colorVariant: editingCard?.colorVariant ?? 'primary',
+      },
+      editingCard?.id
+    );
   };
 
   return (
@@ -192,10 +232,11 @@ export function AddCardScreen({
               onChange={(e) => setClosingDay(Number(e.target.value))}
               className={FIELD_SELECT_COMPACT_CLASS}
             >
-              <option value={25}>Todo dia 25</option>
-              <option value={28}>Todo dia 28</option>
-              <option value={1}>Todo dia 1º</option>
-              <option value={5}>Todo dia 05</option>
+              {closingDayOptions.map((day) => (
+                <option key={day} value={day}>
+                  {formatDayOptionLabel(day)}
+                </option>
+              ))}
             </select>
           </div>
 
@@ -209,10 +250,11 @@ export function AddCardScreen({
               onChange={(e) => setDueDay(Number(e.target.value))}
               className={FIELD_SELECT_COMPACT_CLASS}
             >
-              <option value={5}>Todo dia 05</option>
-              <option value={10}>Todo dia 10</option>
-              <option value={12}>Todo dia 12</option>
-              <option value={15}>Todo dia 15</option>
+              {dueDayOptions.map((day) => (
+                <option key={day} value={day}>
+                  {formatDayOptionLabel(day)}
+                </option>
+              ))}
             </select>
           </div>
         </div>
@@ -234,9 +276,20 @@ export function AddCardScreen({
             ))}
           </select>
         </div>
+
+        {editingCard && canDelete && onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(editingCard.id)}
+            className="mt-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-error hover:underline cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Excluir este cartão</span>
+          </button>
+        )}
       </section>
 
-      <FormFooter label="Salvar cartão" />
+      <FormFooter label={editingCard ? 'Salvar alterações' : 'Salvar cartão'} />
     </form>
   );
 }

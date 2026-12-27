@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { Toast } from './components/Modal';
+import { PinLockOverlay } from './components/PinLockOverlay';
 import { useBolsoStore } from './hooks/useBolsoStore';
 import { AddAccountScreen } from './screens/AddAccountScreen';
 import { AddCardScreen } from './screens/AddCardScreen';
@@ -13,17 +14,33 @@ import { CardsScreen } from './screens/CardsScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StatementScreen } from './screens/StatementScreen';
-import type { ScreenId, Transaction, TransactionType } from './types/bolso';
+import type {
+  Account,
+  Budget,
+  Category,
+  CreditCard,
+  Goal,
+  ScreenId,
+  Transaction,
+  TransactionType,
+} from './types/bolso';
+import { hasPinConfigured } from './utils/pin';
 
 export default function App() {
   const store = useBolsoStore();
   const [screen, setScreen] = useState<ScreenId>('dashboard');
   const [previousScreen, setPreviousScreen] = useState<ScreenId>('dashboard');
+  const [isLocked, setIsLocked] = useState<boolean>(() => hasPinConfigured(store.state.user));
 
   // Contextual sub-screen params
   const [txInitialType, setTxInitialType] = useState<TransactionType>('despesa');
   const [editingTx, setEditingTx] = useState<Transaction | null>(null);
   const [planInitialMode, setPlanInitialMode] = useState<'budget' | 'goal'>('budget');
+  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
+  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
+  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
+  const [editingCard, setEditingCard] = useState<CreditCard | null>(null);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [statementCategoryFilter, setStatementCategoryFilter] = useState<string>('todas');
 
   const navigateTo = useCallback(
@@ -86,7 +103,18 @@ export default function App() {
   const handleResetAllData = () => {
     store.resetAllData();
     setStatementCategoryFilter('todas');
+    setIsLocked(false);
   };
+
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && hasPinConfigured(store.state.user)) {
+        setIsLocked(true);
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [store.state.user]);
 
   const backMeta: { title: string; target: ScreenId } = useMemo(() => {
     switch (screen) {
@@ -102,27 +130,61 @@ export default function App() {
         };
       case 'add-card':
         return {
-          title: 'Novo cartão',
+          title: editingCard ? 'Editar cartão' : 'Novo cartão',
           target: previousScreen === 'settings' ? 'settings' : 'cards',
         };
       case 'add-category':
         return {
-          title: 'Nova categoria',
+          title: editingCategory ? 'Editar categoria' : 'Nova categoria',
           target: previousScreen === 'settings' ? 'settings' : 'dashboard',
         };
       case 'add-account':
         return {
-          title: 'Nova conta',
+          title: editingAccount ? 'Editar conta' : 'Nova conta',
           target: previousScreen === 'settings' ? 'settings' : 'dashboard',
         };
       case 'add-plan':
-        return { title: 'Novo planejamento', target: 'budgets' };
+        return {
+          title: editingBudget
+            ? 'Editar orçamento'
+            : editingGoal
+            ? 'Editar meta'
+            : 'Novo planejamento',
+          target: 'budgets',
+        };
       default:
         return { title: '', target: 'dashboard' };
     }
-  }, [screen, editingTx, previousScreen]);
+  }, [
+    screen,
+    editingTx,
+    editingBudget,
+    editingGoal,
+    editingAccount,
+    editingCard,
+    editingCategory,
+    previousScreen,
+  ]);
 
   const { state } = store;
+
+  if (isLocked && hasPinConfigured(state.user)) {
+    return (
+      <>
+        <Toast message={store.toastMessage} />
+        <PinLockOverlay
+          user={state.user}
+          pinHash={state.user.pinHash}
+          pinSalt={state.user.pinSalt}
+          onUnlock={() => setIsLocked(false)}
+          onResetData={() => {
+            handleResetAllData();
+            setScreen('dashboard');
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <>
@@ -210,12 +272,29 @@ export default function App() {
             budgets={state.budgets}
             goals={state.goals}
             onOpenAddPlan={(initialMode) => {
+              setEditingBudget(null);
+              setEditingGoal(null);
               setPlanInitialMode(initialMode);
               navigateTo('add-plan');
             }}
+            onEditBudget={(budget) => {
+              setEditingGoal(null);
+              setEditingBudget(budget);
+              setPlanInitialMode('budget');
+              navigateTo('add-plan');
+            }}
             onDeleteBudget={store.deleteBudget}
+            onEditGoal={(goal) => {
+              setEditingBudget(null);
+              setEditingGoal(goal);
+              setPlanInitialMode('goal');
+              navigateTo('add-plan');
+            }}
             onDepositGoal={store.depositGoal}
             onDeleteGoal={store.deleteGoal}
+            onUpdateGlobalLimit={(monthlyGlobalLimit) =>
+              store.updateUser({ monthlyGlobalLimit })
+            }
             onOpenSettings={() => navigateTo('settings')}
           />
         )}
@@ -232,7 +311,14 @@ export default function App() {
             transactions={state.transactions}
             getAccountBalance={store.getAccountBalance}
             onPayInvoice={store.payInvoice}
-            onOpenAddCard={() => navigateTo('add-card')}
+            onOpenAddCard={() => {
+              setEditingCard(null);
+              navigateTo('add-card');
+            }}
+            onEditCard={(card) => {
+              setEditingCard(card);
+              navigateTo('add-card');
+            }}
             onSelectTransaction={handleSelectTransaction}
             onOpenSettings={() => navigateTo('settings')}
           />
@@ -246,10 +332,27 @@ export default function App() {
             categories={state.categories}
             getAccountBalance={store.getAccountBalance}
             onUpdateUser={store.updateUser}
+            onEditAccount={(account) => {
+              setEditingAccount(account);
+              navigateTo('add-account');
+            }}
             onDeleteAccount={store.deleteAccount}
+            onEditCard={(card) => {
+              setEditingCard(card);
+              navigateTo('add-card');
+            }}
             onDeleteCard={store.deleteCard}
+            onEditCategory={(category) => {
+              setEditingCategory(category);
+              navigateTo('add-category');
+            }}
             onDeleteCategory={handleDeleteCategory}
-            onNavigate={navigateTo}
+            onNavigate={(next) => {
+              if (next === 'add-account') setEditingAccount(null);
+              if (next === 'add-card') setEditingCard(null);
+              if (next === 'add-category') setEditingCategory(null);
+              navigateTo(next);
+            }}
             onSignOut={() => setScreen('auth')}
             onResetAllData={handleResetAllData}
           />
@@ -270,19 +373,35 @@ export default function App() {
         {screen === 'add-card' && (
           <AddCardScreen
             selectedMonth={store.selectedMonth}
+            editingCard={editingCard}
+            canDelete={state.cards.length > 1}
             accounts={state.accounts}
             getAccountBalance={store.getAccountBalance}
-            onSave={(payload) => {
-              store.saveCard(payload);
-              setScreen('cards');
+            onSave={(payload, existingId) => {
+              store.saveCard(payload, existingId);
+              setEditingCard(null);
+              setScreen(previousScreen === 'settings' ? 'settings' : 'cards');
+            }}
+            onDelete={(cardId) => {
+              store.deleteCard(cardId);
+              setEditingCard(null);
+              setScreen(previousScreen === 'settings' ? 'settings' : 'cards');
             }}
           />
         )}
 
         {screen === 'add-category' && (
           <AddCategoryScreen
-            onSave={(payload) => {
-              store.saveCategory(payload);
+            editingCategory={editingCategory}
+            canDelete={Boolean(editingCategory && !editingCategory.isDefault)}
+            onSave={(payload, existingId) => {
+              store.saveCategory(payload, existingId);
+              setEditingCategory(null);
+              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+            }}
+            onDelete={(categoryId) => {
+              handleDeleteCategory(categoryId);
+              setEditingCategory(null);
               setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
           />
@@ -290,8 +409,16 @@ export default function App() {
 
         {screen === 'add-account' && (
           <AddAccountScreen
-            onSave={(payload) => {
-              store.saveAccount(payload);
+            editingAccount={editingAccount}
+            canDelete={state.accounts.length > 1}
+            onSave={(payload, existingId) => {
+              store.saveAccount(payload, existingId);
+              setEditingAccount(null);
+              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+            }}
+            onDelete={(accountId) => {
+              store.deleteAccount(accountId);
+              setEditingAccount(null);
               setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
           />
@@ -300,14 +427,30 @@ export default function App() {
         {screen === 'add-plan' && (
           <AddPlanScreen
             initialMode={planInitialMode}
+            editingBudget={editingBudget}
+            editingGoal={editingGoal}
             categories={state.categories}
             accounts={state.accounts}
-            onSaveBudget={(payload) => {
-              store.saveBudget(payload);
+            onSaveBudget={(payload, existingId) => {
+              store.saveBudget(payload, existingId);
+              setEditingBudget(null);
+              setEditingGoal(null);
               setScreen('budgets');
             }}
-            onSaveGoal={(payload) => {
-              store.saveGoal(payload);
+            onSaveGoal={(payload, existingId) => {
+              store.saveGoal(payload, existingId);
+              setEditingBudget(null);
+              setEditingGoal(null);
+              setScreen('budgets');
+            }}
+            onDeleteBudget={(budgetId) => {
+              store.deleteBudget(budgetId);
+              setEditingBudget(null);
+              setScreen('budgets');
+            }}
+            onDeleteGoal={(goalId) => {
+              store.deleteGoal(goalId);
+              setEditingGoal(null);
               setScreen('budgets');
             }}
           />

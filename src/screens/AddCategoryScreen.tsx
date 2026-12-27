@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { FIELD_INPUT_CLASS, FormFooter } from '../components/FormPrimitives';
 import { CategoryIcon, PICKABLE_CATEGORY_ICONS } from '../components/Icons';
 import { Switch } from '../components/Modal';
@@ -7,7 +7,10 @@ import type { Category, CategoryIconKey, ColorToken } from '../types/bolso';
 import { getColorTokenClasses } from '../utils/format';
 
 interface AddCategoryScreenProps {
-  onSave: (cat: Omit<Category, 'id'>) => void;
+  editingCategory?: Category | null;
+  canDelete?: boolean;
+  onSave: (cat: Omit<Category, 'id'>, existingId?: string) => void;
+  onDelete?: (categoryId: string) => void;
 }
 
 const COLOR_OPTIONS: { token: ColorToken; label: string; bgClass: string }[] = [
@@ -19,24 +22,36 @@ const COLOR_OPTIONS: { token: ColorToken; label: string; bgClass: string }[] = [
   { token: 'inverse', label: 'Grafite', bgClass: 'bg-inverse-surface' },
 ];
 
-export function AddCategoryScreen({ onSave }: AddCategoryScreenProps) {
-  const [name, setName] = useState('Pets');
-  const [type, setType] = useState<'despesa' | 'receita'>('despesa');
-  const [icon, setIcon] = useState<CategoryIconKey>('pets');
-  const [colorToken, setColorToken] = useState<ColorToken>('primary');
-  const [showInCharts, setShowInCharts] = useState(true);
+export function AddCategoryScreen({
+  editingCategory = null,
+  canDelete = false,
+  onSave,
+  onDelete,
+}: AddCategoryScreenProps) {
+  const [name, setName] = useState(editingCategory?.name ?? 'Pets');
+  const [type, setType] = useState<'despesa' | 'receita'>(editingCategory?.type ?? 'despesa');
+  const [icon, setIcon] = useState<CategoryIconKey>(editingCategory?.icon ?? 'pets');
+  const [colorToken, setColorToken] = useState<ColorToken>(
+    editingCategory?.colorToken ?? 'primary'
+  );
+  const [showInCharts, setShowInCharts] = useState(editingCategory?.showInCharts ?? true);
 
+  const isDefaultCategory = Boolean(editingCategory?.isDefault);
   const previewColors = getColorTokenClasses(colorToken);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    onSave({
-      name: name.trim() || 'Nova categoria',
-      type,
-      icon,
-      colorToken,
-      showInCharts,
-    });
+    onSave(
+      {
+        name: name.trim() || 'Nova categoria',
+        type: isDefaultCategory && editingCategory ? editingCategory.type : type,
+        icon,
+        colorToken,
+        showInCharts,
+        isDefault: editingCategory?.isDefault,
+      },
+      editingCategory?.id
+    );
   };
 
   return (
@@ -76,31 +91,38 @@ export function AddCategoryScreen({ onSave }: AddCategoryScreenProps) {
           <div className="grid grid-cols-2 gap-2.5" role="group" aria-label="Selecionar tipo da categoria">
             <button
               type="button"
+              disabled={isDefaultCategory}
               aria-pressed={type === 'despesa'}
               onClick={() => setType('despesa')}
-              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl text-xs font-semibold transition-colors ${
                 type === 'despesa'
                   ? 'bg-surface-variant text-primary ring-2 ring-primary'
                   : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
-              }`}
+              } ${isDefaultCategory ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
               <span>Despesa</span>
             </button>
             <button
               type="button"
+              disabled={isDefaultCategory}
               aria-pressed={type === 'receita'}
               onClick={() => setType('receita')}
-              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl text-xs font-semibold transition-colors cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl text-xs font-semibold transition-colors ${
                 type === 'receita'
                   ? 'bg-surface-variant text-primary ring-2 ring-primary'
                   : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
-              }`}
+              } ${isDefaultCategory ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}`}
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
               <span>Receita</span>
             </button>
           </div>
+          {isDefaultCategory && (
+            <span className="text-xs text-on-surface-variant">
+              O tipo das categorias padrão não pode ser alterado.
+            </span>
+          )}
         </div>
 
         {/* Name */}
@@ -181,9 +203,20 @@ export function AddCategoryScreen({ onSave }: AddCategoryScreenProps) {
             label="Exibir nos gráficos"
           />
         </div>
+
+        {editingCategory && canDelete && onDelete && (
+          <button
+            type="button"
+            onClick={() => onDelete(editingCategory.id)}
+            className="mt-1 inline-flex items-center justify-center gap-2 py-2.5 text-xs font-semibold text-error hover:underline cursor-pointer"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Excluir esta categoria</span>
+          </button>
+        )}
       </section>
 
-      <FormFooter label="Salvar categoria" />
+      <FormFooter label={editingCategory ? 'Salvar alterações' : 'Salvar categoria'} />
     </form>
   );
 }

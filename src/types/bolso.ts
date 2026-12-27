@@ -128,7 +128,9 @@ export interface UserProfile {
   closingDay: number;
   hideBalancesOnOpen: boolean;
   dueReminders: boolean;
-  biometricLock: boolean;
+  pinLockEnabled: boolean;
+  pinHash?: string;
+  pinSalt?: string;
   darkMode: boolean;
   monthlyGlobalLimit: number;
 }

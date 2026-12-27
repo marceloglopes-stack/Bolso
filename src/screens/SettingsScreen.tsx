@@ -4,8 +4,8 @@ import {
   Calendar,
   ChevronRight,
   EyeOff,
-  Fingerprint,
   Landmark,
+  Lock,
   LogOut,
   Moon,
   RotateCcw,
@@ -13,6 +13,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 import { Switch } from '../components/Modal';
+import { PinActionModal, type PinModalMode } from '../components/PinModals';
 import {
   AccountsManagerModal,
   CategoriesManagerModal,
@@ -21,6 +22,7 @@ import {
   EditProfileModal,
 } from '../components/SettingsModals';
 import type { Account, Category, CreditCard, ScreenId, UserProfile } from '../types/bolso';
+import { hasPinConfigured } from '../utils/pin';
 
 interface SettingsScreenProps {
   user: UserProfile;
@@ -29,8 +31,11 @@ interface SettingsScreenProps {
   categories: Category[];
   getAccountBalance: (accountId: string) => number;
   onUpdateUser: (patch: Partial<UserProfile>) => void;
+  onEditAccount: (account: Account) => void;
   onDeleteAccount: (accountId: string) => void;
+  onEditCard: (card: CreditCard) => void;
   onDeleteCard: (cardId: string) => void;
+  onEditCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: string) => void;
   onNavigate: (screen: ScreenId) => void;
   onSignOut: () => void;
@@ -44,8 +49,11 @@ export function SettingsScreen({
   categories,
   getAccountBalance,
   onUpdateUser,
+  onEditAccount,
   onDeleteAccount,
+  onEditCard,
   onDeleteCard,
+  onEditCategory,
   onDeleteCategory,
   onNavigate,
   onSignOut,
@@ -56,7 +64,9 @@ export function SettingsScreen({
   const [accountsModalOpen, setAccountsModalOpen] = useState(false);
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [pinModalMode, setPinModalMode] = useState<PinModalMode>(null);
 
+  const pinConfigured = hasPinConfigured(user);
   const customCategoriesCount = categories.filter((c) => !c.isDefault).length;
 
   return (
@@ -229,18 +239,33 @@ export function SettingsScreen({
           <li className="px-3 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-9 h-9 rounded-xl bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0">
-                <Fingerprint className="w-[18px] h-[18px]" aria-hidden="true" />
+                <Lock className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold text-on-surface">Bloqueio por biometria</span>
-                <span className="text-xs text-on-surface-variant">Pedir confirmação ao abrir</span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold text-on-surface">Bloqueio por PIN</span>
+                <span className="text-xs text-on-surface-variant">
+                  {pinConfigured
+                    ? 'Pedir PIN ao abrir ou voltar ao app'
+                    : 'Proteger acesso neste navegador'}
+                </span>
               </div>
             </div>
-            <Switch
-              checked={user.biometricLock}
-              onChange={(next) => onUpdateUser({ biometricLock: next })}
-              label="Bloqueio por biometria"
-            />
+            <div className="flex items-center gap-3 shrink-0">
+              {pinConfigured && (
+                <button
+                  type="button"
+                  onClick={() => setPinModalMode('change')}
+                  className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  Alterar
+                </button>
+              )}
+              <Switch
+                checked={pinConfigured}
+                onChange={(next) => setPinModalMode(next ? 'setup' : 'disable')}
+                label="Bloqueio por PIN"
+              />
+            </div>
           </li>
         </ul>
       </section>
@@ -277,7 +302,7 @@ export function SettingsScreen({
       </section>
 
       <EditProfileModal
-        key={editProfileOpen ? 'open' : 'closed'}
+        key={editProfileOpen ? 'edit-profile-open' : 'edit-profile-closed'}
         open={editProfileOpen}
         user={user}
         onClose={() => setEditProfileOpen(false)}
@@ -297,7 +322,9 @@ export function SettingsScreen({
         cards={cards}
         getAccountBalance={getAccountBalance}
         onClose={() => setAccountsModalOpen(false)}
+        onEditAccount={onEditAccount}
         onDeleteAccount={onDeleteAccount}
+        onEditCard={onEditCard}
         onDeleteCard={onDeleteCard}
         onNavigate={onNavigate}
       />
@@ -306,6 +333,7 @@ export function SettingsScreen({
         open={categoriesModalOpen}
         categories={categories}
         onClose={() => setCategoriesModalOpen(false)}
+        onEditCategory={onEditCategory}
         onDeleteCategory={onDeleteCategory}
         onNavigate={onNavigate}
       />
@@ -318,6 +346,20 @@ export function SettingsScreen({
           onResetAllData();
           onSignOut();
         }}
+      />
+
+      <PinActionModal
+        key={`pin-modal-${pinModalMode ?? 'closed'}`}
+        mode={pinModalMode}
+        currentHash={user.pinHash}
+        currentSalt={user.pinSalt}
+        onClose={() => setPinModalMode(null)}
+        onSavePin={({ pinHash, pinSalt }) =>
+          onUpdateUser({ pinLockEnabled: true, pinHash, pinSalt })
+        }
+        onDisablePin={() =>
+          onUpdateUser({ pinLockEnabled: false, pinHash: undefined, pinSalt: undefined })
+        }
       />
     </main>
   );

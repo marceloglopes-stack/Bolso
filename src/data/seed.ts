@@ -8,7 +8,7 @@ export const INITIAL_STATE: AppState = {
     closingDay: 1,
     hideBalancesOnOpen: false,
     dueReminders: true,
-    biometricLock: true,
+    pinLockEnabled: false,
     darkMode: false,
     monthlyGlobalLimit: 4000,
   },
