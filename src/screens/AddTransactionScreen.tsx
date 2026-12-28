@@ -20,6 +20,7 @@ import {
   resolveFallbackAccountId,
   validatePositiveAmount,
 } from '../utils/format';
+import { getLocalTodayIsoDate } from '../utils/dueAlerts';
 
 interface AddTransactionScreenProps {
   initialType: TransactionType;
@@ -72,6 +73,11 @@ export function AddTransactionScreen({
     editingTransaction?.destinationAccountId ?? accounts[1]?.id ?? accounts[0]?.id ?? ''
   );
   const [recurring, setRecurring] = useState(editingTransaction?.recurring ?? false);
+  const [hasDueDate, setHasDueDate] = useState(Boolean(editingTransaction?.dueDate));
+  const [dueDate, setDueDate] = useState(
+    editingTransaction?.dueDate ?? getLocalTodayIsoDate()
+  );
+  const [isPaid, setIsPaid] = useState(editingTransaction?.isPaid ?? false);
   const [error, setError] = useState<string | null>(null);
 
   const availableCategories = categories.filter((c) => {
@@ -206,6 +212,14 @@ export function AddTransactionScreen({
         paidInvoiceMonth: editingTransaction?.paidInvoiceMonth,
         isInvoicePayment: editingTransaction?.isInvoicePayment,
         paidCardId: editingTransaction?.paidCardId,
+        dueDate:
+          type === 'despesa' && !editingTransaction?.isInvoicePayment && hasDueDate && dueDate
+            ? dueDate
+            : undefined,
+        isPaid:
+          type === 'despesa' && !editingTransaction?.isInvoicePayment && hasDueDate && dueDate
+            ? isPaid
+            : undefined,
       },
       editingTransaction?.id
     );
@@ -336,6 +350,53 @@ export function AddTransactionScreen({
             label="Ativar transação fixa mensal"
           />
         </div>
+
+        {/* Due Date / Payable Bill Tracking */}
+        {type === 'despesa' && !editingTransaction?.isInvoicePayment && (
+          <div className="flex flex-col gap-3 pt-2 border-t border-surface-container">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex flex-col">
+                <span className="text-sm font-semibold text-on-surface">Agendar vencimento</span>
+                <span className="text-xs text-on-surface-variant">
+                  Receber alerta de vencimento ou atraso
+                </span>
+              </div>
+              <Switch
+                checked={hasDueDate}
+                onChange={setHasDueDate}
+                label="Agendar vencimento da despesa"
+              />
+            </div>
+
+            {hasDueDate && (
+              <div className="flex flex-col gap-3 bg-surface-container-low rounded-2xl p-3.5">
+                <div className="flex flex-col gap-1.5">
+                  <label htmlFor="tx-due-date" className="text-xs font-semibold text-on-surface">
+                    Data de vencimento
+                  </label>
+                  <input
+                    id="tx-due-date"
+                    type="date"
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                    className={FIELD_INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-xs font-semibold text-on-surface">
+                    {isPaid ? 'Conta já paga' : 'Conta pendente'}
+                  </span>
+                  <Switch
+                    checked={isPaid}
+                    onChange={setIsPaid}
+                    label="Marcar conta como paga"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Delete Button in Edit Mode */}
         {editingTransaction && onDelete && (

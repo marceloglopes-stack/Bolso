@@ -8,6 +8,8 @@ interface ScreenHeaderProps {
   hideBalances: boolean;
   onToggleHideBalances: () => void;
   onOpenSettings: () => void;
+  alertCount?: number;
+  onOpenAlerts?: () => void;
 }
 
 export function ScreenHeader({
@@ -18,6 +20,8 @@ export function ScreenHeader({
   hideBalances,
   onToggleHideBalances,
   onOpenSettings,
+  alertCount,
+  onOpenAlerts,
 }: ScreenHeaderProps) {
   return (
     <header className="flex items-center justify-between gap-4">
@@ -35,6 +39,8 @@ export function ScreenHeader({
         onToggleHideBalances={onToggleHideBalances}
         onOpenSettings={onOpenSettings}
         showSettingsOnMobile
+        alertCount={alertCount}
+        onOpenAlerts={onOpenAlerts}
       />
     </header>
   );

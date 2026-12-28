@@ -43,6 +43,8 @@ interface DashboardScreenProps {
   onQuickAction: (type: TransactionType) => void;
   onSelectTransaction: (tx: Transaction) => void;
   onJumpToCategory: (categoryId: string) => void;
+  alertCount?: number;
+  onOpenAlerts?: () => void;
 }
 
 export function DashboardScreen({
@@ -61,6 +63,8 @@ export function DashboardScreen({
   onQuickAction,
   onSelectTransaction,
   onJumpToCategory,
+  alertCount,
+  onOpenAlerts,
 }: DashboardScreenProps) {
   const [period, setPeriod] = useState<'semana' | 'mes'>('mes');
   const [selectedCatCard, setSelectedCatCard] = useState<string>('moradia');
@@ -169,6 +173,8 @@ export function DashboardScreen({
         hideBalances={hideBalances}
         onToggleHideBalances={onToggleHideBalances}
         onOpenSettings={() => onNavigate('settings')}
+        alertCount={alertCount}
+        onOpenAlerts={onOpenAlerts}
       />
 
       {/* Main Responsive Layout */}

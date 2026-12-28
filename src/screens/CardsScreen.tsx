@@ -29,6 +29,7 @@ interface CardsScreenProps {
   onEditCard: (card: CreditCard) => void;
   onSelectTransaction: (tx: Transaction) => void;
   onOpenSettings: () => void;
+  initialCardId?: string | null;
 }
 
 export function CardsScreen({
@@ -46,8 +47,13 @@ export function CardsScreen({
   onEditCard,
   onSelectTransaction,
   onOpenSettings,
+  initialCardId,
 }: CardsScreenProps) {
-  const [selectedCardId, setSelectedCardId] = useState<string>(cards[0]?.id ?? '');
+  const [selectedCardId, setSelectedCardId] = useState<string>(
+    initialCardId && cards.some((c) => c.id === initialCardId)
+      ? initialCardId
+      : cards[0]?.id ?? ''
+  );
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [debitAccountId, setDebitAccountId] = useState<string>(() =>
     resolveFallbackAccountId(accounts)

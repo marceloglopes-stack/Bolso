@@ -42,10 +42,6 @@ export function AppShell({
   backTarget = 'dashboard',
   backTitle,
 }: AppShellProps) {
-  if (activeScreen === 'auth') {
-    return <div className="min-h-screen bg-surface text-on-surface">{children}</div>;
-  }
-
   const isMain = isMainTabScreen(activeScreen);
 
   return (

@@ -1,5 +1,4 @@
 export type ScreenId =
-  | 'auth'
   | 'dashboard'
   | 'statement'
   | 'budgets'
@@ -100,6 +99,8 @@ export interface Transaction {
   isInvoicePayment?: boolean;
   paidCardId?: string;
   paidInvoiceMonth?: string;
+  dueDate?: string; // YYYY-MM-DD
+  isPaid?: boolean;
 }
 
 export interface Budget {
@@ -128,9 +129,13 @@ export interface UserProfile {
   closingDay: number;
   hideBalancesOnOpen: boolean;
   dueReminders: boolean;
+  reminderDaysBefore: number;
+  pushNotificationsEnabled: boolean;
   pinLockEnabled: boolean;
   pinHash?: string;
   pinSalt?: string;
+  biometricEnabled: boolean;
+  biometricCredentialId?: string;
   darkMode: boolean;
   monthlyGlobalLimit: number;
 }

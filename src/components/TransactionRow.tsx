@@ -1,6 +1,7 @@
 import { ArrowLeftRight } from 'lucide-react';
 import { CategoryIcon } from './Icons';
 import type { Category, Transaction } from '../types/bolso';
+import { daysUntilDate } from '../utils/dueAlerts';
 import { formatBRL, maskValue } from '../utils/format';
 
 interface TransactionRowProps {
@@ -63,7 +64,18 @@ export function TransactionRow({
             <span className="text-sm font-semibold text-on-surface truncate">
               {tx.description}
             </span>
-            <span className="text-xs text-on-surface-variant truncate">{subtitle}</span>
+            <span className="text-xs text-on-surface-variant truncate">
+              {subtitle}
+              {tx.type === 'despesa' && !tx.isInvoicePayment && tx.dueDate && tx.isPaid === false && (
+                <span
+                  className={`ml-1.5 font-semibold ${
+                    daysUntilDate(tx.dueDate) < 0 ? 'text-error' : 'text-secondary'
+                  }`}
+                >
+                  · {daysUntilDate(tx.dueDate) < 0 ? 'Em atraso' : 'Pendente'}
+                </span>
+              )}
+            </span>
           </div>
         </div>
 

@@ -73,19 +73,23 @@ interface SwitchProps {
   checked: boolean;
   onChange: (next: boolean) => void;
   label: string;
+  disabled?: boolean;
 }
 
-export function Switch({ checked, onChange, label }: SwitchProps) {
+export function Switch({ checked, onChange, label, disabled = false }: SwitchProps) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
       aria-label={label}
-      onClick={() => onChange(!checked)}
-      className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${
-        checked ? 'bg-primary' : 'bg-surface-container-highest'
-      }`}
+      disabled={disabled}
+      onClick={() => {
+        if (!disabled) onChange(!checked);
+      }}
+      className={`w-12 h-7 rounded-full p-1 transition-colors flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        disabled ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
+      } ${checked ? 'bg-primary' : 'bg-surface-container-highest'}`}
     >
       <span
         className={`w-5 h-5 rounded-full bg-surface-container-lowest shadow-sm transition-transform ${

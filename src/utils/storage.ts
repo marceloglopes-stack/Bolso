@@ -66,6 +66,17 @@ export function loadInitialState(): AppState {
         typeof userCandidate.dueReminders === 'boolean'
           ? userCandidate.dueReminders
           : INITIAL_STATE.user.dueReminders,
+      reminderDaysBefore:
+        typeof userCandidate.reminderDaysBefore === 'number' &&
+        Number.isInteger(userCandidate.reminderDaysBefore) &&
+        userCandidate.reminderDaysBefore >= 1 &&
+        userCandidate.reminderDaysBefore <= 30
+          ? userCandidate.reminderDaysBefore
+          : INITIAL_STATE.user.reminderDaysBefore,
+      pushNotificationsEnabled:
+        typeof userCandidate.pushNotificationsEnabled === 'boolean'
+          ? userCandidate.pushNotificationsEnabled
+          : INITIAL_STATE.user.pushNotificationsEnabled,
       pinHash:
         typeof userCandidate.pinHash === 'string' && userCandidate.pinHash.length > 0
           ? userCandidate.pinHash
@@ -80,6 +91,20 @@ export function loadInitialState(): AppState {
         userCandidate.pinHash.length > 0 &&
         typeof userCandidate.pinSalt === 'string' &&
         userCandidate.pinSalt.length > 0,
+      biometricCredentialId:
+        typeof userCandidate.biometricCredentialId === 'string' &&
+        /^[A-Za-z0-9\-_]+$/.test(userCandidate.biometricCredentialId)
+          ? userCandidate.biometricCredentialId
+          : undefined,
+      biometricEnabled:
+        userCandidate.biometricEnabled === true &&
+        userCandidate.pinLockEnabled === true &&
+        typeof userCandidate.pinHash === 'string' &&
+        userCandidate.pinHash.length > 0 &&
+        typeof userCandidate.pinSalt === 'string' &&
+        userCandidate.pinSalt.length > 0 &&
+        typeof userCandidate.biometricCredentialId === 'string' &&
+        /^[A-Za-z0-9\-_]+$/.test(userCandidate.biometricCredentialId),
       darkMode:
         typeof userCandidate.darkMode === 'boolean'
           ? userCandidate.darkMode

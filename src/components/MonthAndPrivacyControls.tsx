@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, ChevronDown, Eye, EyeOff, Settings } from 'lucide-react';
+import { Bell, Calendar, ChevronDown, Eye, EyeOff, Settings } from 'lucide-react';
 import { AVAILABLE_MONTHS } from '../utils/format';
 
 interface MonthAndPrivacyControlsProps {
@@ -9,6 +9,8 @@ interface MonthAndPrivacyControlsProps {
   onToggleHideBalances: () => void;
   onOpenSettings?: () => void;
   showSettingsOnMobile?: boolean;
+  alertCount?: number;
+  onOpenAlerts?: () => void;
 }
 
 export function MonthAndPrivacyControls({
@@ -18,6 +20,8 @@ export function MonthAndPrivacyControls({
   onToggleHideBalances,
   onOpenSettings,
   showSettingsOnMobile = false,
+  alertCount = 0,
+  onOpenAlerts,
 }: MonthAndPrivacyControlsProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -95,6 +99,26 @@ export function MonthAndPrivacyControls({
           <Eye className="w-5 h-5" aria-hidden="true" />
         )}
       </button>
+
+      {onOpenAlerts && (
+        <button
+          type="button"
+          onClick={onOpenAlerts}
+          aria-label={
+            alertCount > 0
+              ? `Vencimentos e atrasos (${alertCount} ${alertCount === 1 ? 'alerta' : 'alertas'})`
+              : 'Ver vencimentos e atrasos'
+          }
+          className="relative w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface shadow-bolso-soft hover:bg-surface-container-low inline-flex items-center justify-center transition-colors shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+        >
+          <Bell className="w-5 h-5" aria-hidden="true" />
+          {alertCount > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-error text-on-error text-[10px] font-bold leading-none inline-flex items-center justify-center tabular-nums">
+              {alertCount > 9 ? '9+' : alertCount}
+            </span>
+          )}
+        </button>
+      )}
 
       {showSettingsOnMobile && onOpenSettings && (
         <button

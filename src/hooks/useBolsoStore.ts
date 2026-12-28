@@ -149,6 +149,19 @@ export function useBolsoStore() {
     [showToast]
   );
 
+  const markTransactionPaid = useCallback(
+    (txId: string) => {
+      setState((prev) => ({
+        ...prev,
+        transactions: prev.transactions.map((tx) =>
+          tx.id === txId ? { ...tx, isPaid: true } : tx
+        ),
+      }));
+      showToast('Conta marcada como paga');
+    },
+    [showToast]
+  );
+
   const payInvoice = useCallback(
     (cardId: string, accountId: string, amount: number, monthKey: string) => {
       const card = state.cards.find((c) => c.id === cardId);
@@ -424,6 +437,7 @@ export function useBolsoStore() {
     getAccountBalance,
     saveTransaction,
     deleteTransaction,
+    markTransactionPaid,
     payInvoice,
     saveCard,
     deleteCard,

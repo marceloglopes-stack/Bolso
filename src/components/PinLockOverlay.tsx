@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Delete, Lock, RotateCcw, Wallet } from 'lucide-react';
+import { Delete, Fingerprint, Lock, RotateCcw, Wallet } from 'lucide-react';
 import type { UserProfile } from '../types/bolso';
+import {
+  hasBiometricConfigured,
+  isPlatformBiometricAvailable,
+  verifyBiometricCredential,
+} from '../utils/biometric';
 import {
   MAX_PIN_LENGTH,
   MIN_PIN_LENGTH,
@@ -28,9 +33,28 @@ export function PinLockOverlay({
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [verifyingBiometric, setVerifyingBiometric] = useState(false);
   const [confirmingReset, setConfirmingReset] = useState(false);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
 
-  const firstName = user.name.trim().split(/\s+/)[0] || 'Usuário';
+  const biometricReady = hasBiometricConfigured(user) && biometricAvailable;
+  const firstName = user.name.trim().split(/\s+/)[0] || 'Olá';
+
+  useEffect(() => {
+    let active = true;
+    if (!hasBiometricConfigured(user)) {
+      setBiometricAvailable(false);
+      return () => {
+        active = false;
+      };
+    }
+    void isPlatformBiometricAvailable().then((available) => {
+      if (active) setBiometricAvailable(available);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user]);
 
   const appendDigit = useCallback(
     (digit: string) => {
@@ -77,6 +101,24 @@ export function PinLockOverlay({
       setIsVerifying(false);
     }
   }, [pin, pinHash, pinSalt, isVerifying, confirmingReset, onUnlock]);
+
+  const handleBiometricUnlock = useCallback(async () => {
+    if (isVerifying || confirmingReset || !hasBiometricConfigured(user)) return;
+    setIsVerifying(true);
+    setVerifyingBiometric(true);
+    setError(null);
+    try {
+      const result = await verifyBiometricCredential(user.biometricCredentialId);
+      if (result.ok) {
+        onUnlock();
+        return;
+      }
+      setError(result.message);
+    } finally {
+      setIsVerifying(false);
+      setVerifyingBiometric(false);
+    }
+  }, [user, isVerifying, confirmingReset, onUnlock]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -240,8 +282,22 @@ export function PinLockOverlay({
                 disabled={isVerifying || pin.length < MIN_PIN_LENGTH}
                 className="w-full px-5 py-3.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                {isVerifying ? 'Verificando...' : 'Desbloquear'}
+                {isVerifying && !verifyingBiometric ? 'Verificando...' : 'Desbloquear'}
               </button>
+
+              {biometricReady && (
+                <button
+                  type="button"
+                  onClick={() => void handleBiometricUnlock()}
+                  disabled={isVerifying}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-variant text-primary text-sm font-semibold hover:bg-primary/15 active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 cursor-pointer"
+                >
+                  <Fingerprint className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    {verifyingBiometric ? 'Aguardando biometria...' : 'Desbloquear com biometria'}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"

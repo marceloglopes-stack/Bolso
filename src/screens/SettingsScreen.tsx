@@ -1,17 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Bell,
+  BellRing,
   Calendar,
   ChevronRight,
   EyeOff,
+  Fingerprint,
   Landmark,
   Lock,
-  LogOut,
   Moon,
   RotateCcw,
   Shapes,
   Smartphone,
 } from 'lucide-react';
+import { ReminderDaysModal } from '../components/DueAlertsModal';
 import { Switch } from '../components/Modal';
 import { PinActionModal, type PinModalMode } from '../components/PinModals';
 import { PWAInstallSettingsRow } from '../components/PWAInstallControl';
@@ -23,6 +25,17 @@ import {
   EditProfileModal,
 } from '../components/SettingsModals';
 import type { Account, Category, CreditCard, ScreenId, UserProfile } from '../types/bolso';
+import {
+  enrollBiometricCredential,
+  hasBiometricConfigured,
+  isPlatformBiometricAvailable,
+} from '../utils/biometric';
+import {
+  getNotificationPermission,
+  requestNotificationPermission,
+  showLocalPushNotification,
+  type NotificationPermissionState,
+} from '../utils/notifications';
 import { hasPinConfigured } from '../utils/pin';
 
 interface SettingsScreenProps {
@@ -39,7 +52,6 @@ interface SettingsScreenProps {
   onEditCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: string) => void;
   onNavigate: (screen: ScreenId) => void;
-  onSignOut: () => void;
   onResetAllData: () => void;
 }
 
@@ -57,7 +69,6 @@ export function SettingsScreen({
   onEditCategory,
   onDeleteCategory,
   onNavigate,
-  onSignOut,
   onResetAllData,
 }: SettingsScreenProps) {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
@@ -66,9 +77,100 @@ export function SettingsScreen({
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
   const [pinModalMode, setPinModalMode] = useState<PinModalMode>(null);
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricBusy, setBiometricBusy] = useState(false);
+  const [biometricError, setBiometricError] = useState<string | null>(null);
+  const [reminderDaysOpen, setReminderDaysOpen] = useState(false);
+  const [pushPermission, setPushPermission] = useState<NotificationPermissionState>(() =>
+    getNotificationPermission()
+  );
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushMessage, setPushMessage] = useState<string | null>(null);
 
   const pinConfigured = hasPinConfigured(user);
+  const biometricConfigured = hasBiometricConfigured(user);
+  const pushActive = user.pushNotificationsEnabled && pushPermission === 'granted';
   const customCategoriesCount = categories.filter((c) => !c.isDefault).length;
+
+  useEffect(() => {
+    let active = true;
+    void isPlatformBiometricAvailable().then((available) => {
+      if (active) setBiometricAvailable(available);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleToggleBiometric = async (next: boolean) => {
+    if (biometricBusy) return;
+    setBiometricError(null);
+
+    if (!next) {
+      onUpdateUser({ biometricEnabled: false, biometricCredentialId: undefined });
+      return;
+    }
+
+    if (!pinConfigured) {
+      setBiometricError('Ative o bloqueio por PIN antes de usar biometria.');
+      return;
+    }
+
+    setBiometricBusy(true);
+    try {
+      const result = await enrollBiometricCredential(user.name);
+      if (result.ok) {
+        onUpdateUser({ biometricEnabled: true, biometricCredentialId: result.credentialId });
+      } else {
+        setBiometricError(result.message);
+      }
+    } finally {
+      setBiometricBusy(false);
+    }
+  };
+
+  const handleTogglePush = async (next: boolean) => {
+    if (pushBusy) return;
+    setPushMessage(null);
+
+    if (!next) {
+      onUpdateUser({ pushNotificationsEnabled: false });
+      return;
+    }
+
+    setPushBusy(true);
+    try {
+      const permission = await requestNotificationPermission();
+      setPushPermission(permission);
+      if (permission === 'granted') {
+        onUpdateUser({ pushNotificationsEnabled: true });
+        await showLocalPushNotification({
+          title: 'Bolso · Notificações ativadas',
+          body: 'Você receberá avisos locais de vencimentos e atrasos ao abrir o app.',
+          tag: 'bolso-push-enabled',
+        });
+      } else if (permission === 'denied') {
+        onUpdateUser({ pushNotificationsEnabled: false });
+        setPushMessage('Permissão bloqueada. Libere nas configurações do navegador.');
+      } else if (permission === 'unsupported') {
+        setPushMessage('Notificações indisponíveis neste navegador.');
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
+
+  const handleTestPush = async () => {
+    setPushMessage(null);
+    const sent = await showLocalPushNotification({
+      title: 'Bolso · Teste de alerta',
+      body: 'As notificações locais de vencimento estão funcionando neste dispositivo.',
+      tag: 'bolso-push-test',
+    });
+    if (!sent) {
+      setPushMessage('Não foi possível exibir a notificação de teste.');
+    }
+  };
 
   return (
     <main className="px-5 lg:px-8 pb-14 flex flex-col gap-6">
@@ -143,16 +245,79 @@ export function SettingsScreen({
               <span className="w-9 h-9 rounded-xl bg-surface-variant text-primary inline-flex items-center justify-center shrink-0">
                 <Bell className="w-[18px] h-[18px]" aria-hidden="true" />
               </span>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                 <span className="text-sm font-semibold text-on-surface">Lembretes de vencimento</span>
-                <span className="text-xs text-on-surface-variant">Avisar 2 dias antes</span>
+                <span className="text-xs text-on-surface-variant">
+                  {user.dueReminders
+                    ? user.reminderDaysBefore === 1
+                      ? 'Avisar 1 dia antes'
+                      : `Avisar ${user.reminderDaysBefore} dias antes`
+                    : 'Pop-up de alertas desativado'}
+                </span>
               </div>
             </div>
-            <Switch
-              checked={user.dueReminders}
-              onChange={(next) => onUpdateUser({ dueReminders: next })}
-              label="Lembretes de vencimento"
-            />
+            <div className="flex items-center gap-3 shrink-0">
+              {user.dueReminders && (
+                <button
+                  type="button"
+                  onClick={() => setReminderDaysOpen(true)}
+                  className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  Prazo
+                </button>
+              )}
+              <Switch
+                checked={user.dueReminders}
+                onChange={(next) => onUpdateUser({ dueReminders: next })}
+                label="Lembretes de vencimento"
+              />
+            </div>
+          </li>
+
+          <li className="px-3 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0">
+                <BellRing className="w-[18px] h-[18px]" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold text-on-surface">
+                  Notificações no dispositivo
+                </span>
+                <span className="text-xs text-on-surface-variant">
+                  {pushPermission === 'unsupported'
+                    ? 'Indisponível neste navegador'
+                    : pushPermission === 'denied'
+                    ? 'Bloqueadas nas permissões do navegador'
+                    : pushActive
+                    ? 'Alertas locais ativos ao abrir o app'
+                    : 'Receber push local de vencimentos e atrasos'}
+                </span>
+                {pushMessage && (
+                  <span role="alert" aria-live="polite" className="text-xs font-medium text-error mt-1">
+                    {pushMessage}
+                  </span>
+                )}
+              </div>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              {pushActive && (
+                <button
+                  type="button"
+                  onClick={() => void handleTestPush()}
+                  className="text-xs font-semibold text-primary hover:underline cursor-pointer"
+                >
+                  Testar
+                </button>
+              )}
+              <Switch
+                checked={pushActive}
+                disabled={
+                  pushBusy || pushPermission === 'unsupported' || pushPermission === 'denied'
+                }
+                onChange={(next) => void handleTogglePush(next)}
+                label="Notificações no dispositivo"
+              />
+            </div>
           </li>
 
           <li className="px-3 py-3 flex items-center justify-between gap-3">
@@ -270,20 +435,44 @@ export function SettingsScreen({
               />
             </div>
           </li>
+
+          <li className="px-3 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="w-9 h-9 rounded-xl bg-surface-container-low text-on-surface-variant inline-flex items-center justify-center shrink-0">
+                <Fingerprint className="w-[18px] h-[18px]" aria-hidden="true" />
+              </span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-semibold text-on-surface">
+                  Desbloquear com biometria
+                </span>
+                <span className="text-xs text-on-surface-variant">
+                  {!pinConfigured
+                    ? 'Ative o bloqueio por PIN primeiro'
+                    : !biometricAvailable
+                    ? 'Indisponível neste dispositivo ou navegador'
+                    : biometricConfigured
+                    ? 'Ativa neste dispositivo (com PIN reserva)'
+                    : 'Face ID ou digital neste dispositivo'}
+                </span>
+                {biometricError && (
+                  <span role="alert" aria-live="polite" className="text-xs font-medium text-error mt-1">
+                    {biometricError}
+                  </span>
+                )}
+              </div>
+            </div>
+            <Switch
+              checked={biometricConfigured}
+              disabled={biometricBusy || !pinConfigured || (!biometricAvailable && !biometricConfigured)}
+              onChange={(next) => void handleToggleBiometric(next)}
+              label="Desbloquear com biometria"
+            />
+          </li>
         </ul>
       </section>
 
-      {/* Account Actions */}
-      <section aria-label="Ações da conta" className="flex flex-col gap-3 pt-1">
-        <button
-          type="button"
-          onClick={onSignOut}
-          className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-surface-container-low text-on-surface text-sm font-semibold hover:bg-surface-container transition-colors cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" aria-hidden="true" />
-          <span>Sair da conta</span>
-        </button>
-
+      {/* Data Management */}
+      <section aria-label="Gerenciamento de dados" className="flex flex-col gap-3 pt-1">
         <div className="flex items-center justify-center gap-6 pt-1">
           <button
             type="button"
@@ -347,7 +536,7 @@ export function SettingsScreen({
         onConfirm={() => {
           setDeleteConfirmOpen(false);
           onResetAllData();
-          onSignOut();
+          onNavigate('dashboard');
         }}
       />
 
@@ -360,9 +549,23 @@ export function SettingsScreen({
         onSavePin={({ pinHash, pinSalt }) =>
           onUpdateUser({ pinLockEnabled: true, pinHash, pinSalt })
         }
-        onDisablePin={() =>
-          onUpdateUser({ pinLockEnabled: false, pinHash: undefined, pinSalt: undefined })
-        }
+        onDisablePin={() => {
+          setBiometricError(null);
+          onUpdateUser({
+            pinLockEnabled: false,
+            pinHash: undefined,
+            pinSalt: undefined,
+            biometricEnabled: false,
+            biometricCredentialId: undefined,
+          });
+        }}
+      />
+
+      <ReminderDaysModal
+        open={reminderDaysOpen}
+        daysBefore={user.reminderDaysBefore}
+        onClose={() => setReminderDaysOpen(false)}
+        onSelect={(days) => onUpdateUser({ reminderDaysBefore: days })}
       />
     </main>
   );

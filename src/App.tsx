@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from './components/AppShell';
+import { DueAlertsModal } from './components/DueAlertsModal';
 import { Toast } from './components/Modal';
 import { PinLockOverlay } from './components/PinLockOverlay';
 import { OfflineIndicator } from './components/PWAInstallControl';
@@ -9,7 +10,6 @@ import { AddCardScreen } from './screens/AddCardScreen';
 import { AddCategoryScreen } from './screens/AddCategoryScreen';
 import { AddPlanScreen } from './screens/AddPlanScreen';
 import { AddTransactionScreen } from './screens/AddTransactionScreen';
-import { AuthScreen } from './screens/AuthScreen';
 import { BudgetsScreen } from './screens/BudgetsScreen';
 import { CardsScreen } from './screens/CardsScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
@@ -25,6 +25,20 @@ import type {
   Transaction,
   TransactionType,
 } from './types/bolso';
+import {
+  buildAlertsDigestSignature,
+  computeDueAlerts,
+  getLocalTodayIsoDate,
+  summarizeDueAlerts,
+} from './utils/dueAlerts';
+import { AVAILABLE_MONTHS } from './utils/format';
+import {
+  getNotificationPermission,
+  markDailyDigestSent,
+  requestNotificationPermission,
+  shouldSendDailyDigest,
+  showLocalPushNotification,
+} from './utils/notifications';
 import { hasPinConfigured } from './utils/pin';
 
 export default function App() {
@@ -32,6 +46,8 @@ export default function App() {
   const [screen, setScreen] = useState<ScreenId>('dashboard');
   const [previousScreen, setPreviousScreen] = useState<ScreenId>('dashboard');
   const [isLocked, setIsLocked] = useState<boolean>(() => hasPinConfigured(store.state.user));
+  const [alertsModalOpen, setAlertsModalOpen] = useState(false);
+  const autoShownAlertsRef = useRef(false);
 
   // Contextual sub-screen params
   const [txInitialType, setTxInitialType] = useState<TransactionType>('despesa');
@@ -43,6 +59,7 @@ export default function App() {
   const [editingCard, setEditingCard] = useState<CreditCard | null>(null);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [statementCategoryFilter, setStatementCategoryFilter] = useState<string>('todas');
+  const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
 
   const navigateTo = useCallback(
     (next: ScreenId) => {
@@ -105,6 +122,8 @@ export default function App() {
     store.resetAllData();
     setStatementCategoryFilter('todas');
     setIsLocked(false);
+    setAlertsModalOpen(false);
+    autoShownAlertsRef.current = false;
   };
 
   useEffect(() => {
@@ -116,6 +135,73 @@ export default function App() {
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [store.state.user]);
+
+  const { state } = store;
+
+  const dueAlerts = useMemo(() => {
+    if (!state.user.dueReminders) return [];
+    return computeDueAlerts({
+      cards: state.cards,
+      transactions: state.transactions,
+      reminderDaysBefore: state.user.reminderDaysBefore,
+    });
+  }, [state.user.dueReminders, state.user.reminderDaysBefore, state.cards, state.transactions]);
+
+  // Open the due/overdue alerts pop-up once per app session after unlock
+  useEffect(() => {
+    if (isLocked || autoShownAlertsRef.current) return;
+    autoShownAlertsRef.current = true;
+    if (state.user.dueReminders && dueAlerts.length > 0) {
+      setAlertsModalOpen(true);
+    }
+  }, [isLocked, state.user.dueReminders, dueAlerts.length]);
+
+  // Send a deduplicated local push notification once per day per alert state
+  useEffect(() => {
+    if (
+      isLocked ||
+      !state.user.dueReminders ||
+      !state.user.pushNotificationsEnabled ||
+      dueAlerts.length === 0 ||
+      getNotificationPermission() !== 'granted'
+    ) {
+      return;
+    }
+
+    const todayIso = getLocalTodayIsoDate();
+    const signature = buildAlertsDigestSignature(dueAlerts, todayIso);
+    if (!shouldSendDailyDigest(signature)) return;
+
+    const { title, body } = summarizeDueAlerts(dueAlerts, state.user.hideBalancesOnOpen);
+    void showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' }).then((sent) => {
+      if (sent) {
+        markDailyDigestSent(signature);
+      }
+    });
+  }, [
+    isLocked,
+    state.user.dueReminders,
+    state.user.pushNotificationsEnabled,
+    state.user.hideBalancesOnOpen,
+    dueAlerts,
+  ]);
+
+  const handleEnablePushFromModal = async () => {
+    const permission = await requestNotificationPermission();
+    if (permission === 'granted') {
+      store.updateUser({ pushNotificationsEnabled: true });
+      const { title, body } = summarizeDueAlerts(dueAlerts, state.user.hideBalancesOnOpen);
+      const sent = await showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' });
+      if (sent) {
+        markDailyDigestSent(buildAlertsDigestSignature(dueAlerts, getLocalTodayIsoDate()));
+      }
+    }
+  };
+
+  const canOfferPushInModal =
+    state.user.dueReminders &&
+    !state.user.pushNotificationsEnabled &&
+    getNotificationPermission() === 'default';
 
   const backMeta: { title: string; target: ScreenId } = useMemo(() => {
     switch (screen) {
@@ -167,8 +253,6 @@ export default function App() {
     previousScreen,
   ]);
 
-  const { state } = store;
-
   if (isLocked && hasPinConfigured(state.user)) {
     return (
       <>
@@ -201,24 +285,6 @@ export default function App() {
         backTarget={backMeta.target}
         backTitle={backMeta.title}
       >
-        {screen === 'auth' && (
-          <AuthScreen
-            user={state.user}
-            onEnter={({ name, email }) => {
-              if (name || email) {
-                store.updateUser(
-                  {
-                    name: name || state.user.name,
-                    email: email || state.user.email,
-                  },
-                  true
-                );
-              }
-              setScreen('dashboard');
-            }}
-          />
-        )}
-
         {screen === 'dashboard' && (
           <DashboardScreen
             user={state.user}
@@ -244,6 +310,8 @@ export default function App() {
               setStatementCategoryFilter(catId);
               navigateTo('statement');
             }}
+            alertCount={dueAlerts.length}
+            onOpenAlerts={() => setAlertsModalOpen(true)}
           />
         )}
 
@@ -304,6 +372,8 @@ export default function App() {
 
         {screen === 'cards' && (
           <CardsScreen
+            key={`cards-${focusedCardId ?? 'default'}`}
+            initialCardId={focusedCardId}
             selectedMonth={store.selectedMonth}
             onSelectMonth={store.setSelectedMonth}
             hideBalances={store.hideBalances}
@@ -356,7 +426,6 @@ export default function App() {
               if (next === 'add-category') setEditingCategory(null);
               navigateTo(next);
             }}
-            onSignOut={() => setScreen('auth')}
             onResetAllData={handleResetAllData}
           />
         )}
@@ -459,6 +528,24 @@ export default function App() {
           />
         )}
       </AppShell>
+
+      <DueAlertsModal
+        open={alertsModalOpen}
+        alerts={dueAlerts}
+        hideBalances={store.hideBalances}
+        canOfferPush={canOfferPushInModal}
+        onClose={() => setAlertsModalOpen(false)}
+        onMarkBillPaid={store.markTransactionPaid}
+        onOpenInvoice={(cardId, monthKey) => {
+          setFocusedCardId(cardId);
+          if (AVAILABLE_MONTHS.some((m) => m.key === monthKey)) {
+            store.setSelectedMonth(monthKey);
+          }
+          setAlertsModalOpen(false);
+          navigateTo('cards');
+        }}
+        onEnablePush={() => void handleEnablePushFromModal()}
+      />
     </>
   );
 }
