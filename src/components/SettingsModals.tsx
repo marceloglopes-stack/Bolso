@@ -356,18 +356,27 @@ export function CategoriesManagerModal({
   );
 }
 
-interface ConfirmResetModalProps {
+interface ConfirmClearDataModalProps {
   open: boolean;
+  transactionCount: number;
   onClose: () => void;
   onConfirm: () => void;
 }
 
-export function ConfirmResetModal({ open, onClose, onConfirm }: ConfirmResetModalProps) {
+export function ConfirmClearDataModal({
+  open,
+  transactionCount,
+  onClose,
+  onConfirm,
+}: ConfirmClearDataModalProps) {
   return (
-    <Modal open={open} title="Excluir dados locais?" onClose={onClose}>
+    <Modal open={open} title="Limpar lançamentos?" onClose={onClose}>
       <div className="flex flex-col gap-4">
         <p className="text-sm text-on-surface-variant leading-relaxed">
-          Isso vai restaurar o aplicativo para os dados iniciais e voltar para a tela de boas-vindas.
+          {transactionCount > 0
+            ? `Isso vai remover ${transactionCount === 1 ? '1 lançamento' : `os ${transactionCount} lançamentos`} e zerar os saldos iniciais das contas, faturas anteriores dos cartões e valores acumulados das metas.`
+            : 'Isso vai zerar os saldos iniciais das contas, faturas anteriores dos cartões e valores acumulados das metas.'}{' '}
+          Suas contas, cartões, categorias, limites, PIN e preferências continuam configurados para você começar a usar o Bolso imediatamente.
         </p>
         <div className="grid grid-cols-2 gap-3">
           <button
@@ -380,12 +389,47 @@ export function ConfirmResetModal({ open, onClose, onConfirm }: ConfirmResetModa
           <button
             type="button"
             onClick={onConfirm}
-            className="py-3 rounded-xl bg-error text-on-error text-sm font-semibold cursor-pointer"
+            className="py-3 rounded-xl bg-error text-on-error text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            Confirmar
+            Limpar e zerar
           </button>
         </div>
       </div>
     </Modal>
   );
 }
+
+interface ConfirmResetModalProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void;
+}
+
+export function ConfirmResetModal({ open, onClose, onConfirm }: ConfirmResetModalProps) {
+  return (
+    <Modal open={open} title="Restaurar base de exemplo?" onClose={onClose}>
+      <div className="flex flex-col gap-4">
+        <p className="text-sm text-on-surface-variant leading-relaxed">
+          Isso vai substituir seus dados atuais pelos lançamentos, contas, cartões e preferências de exemplo iniciais.
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onClick={onClose}
+            className="py-3 rounded-xl bg-surface-container-low text-on-surface text-sm font-semibold hover:bg-surface-container cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
+          >
+            Restaurar
+          </button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+

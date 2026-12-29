@@ -1,31 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Calendar, ChevronDown, Eye, EyeOff, Settings } from 'lucide-react';
-import { AVAILABLE_MONTHS } from '../utils/format';
+import {
+  ALL_MONTHS_KEY,
+  AVAILABLE_MONTHS,
+  getMonthOptionLabel,
+  isAllMonths,
+} from '../utils/format';
 
-interface MonthAndPrivacyControlsProps {
+interface MonthSelectorProps {
   selectedMonth: string;
   onSelectMonth: (monthKey: string) => void;
-  hideBalances: boolean;
-  onToggleHideBalances: () => void;
-  onOpenSettings?: () => void;
-  showSettingsOnMobile?: boolean;
-  alertCount?: number;
-  onOpenAlerts?: () => void;
+  align?: 'left' | 'right' | 'responsive';
 }
 
-export function MonthAndPrivacyControls({
+export function MonthSelector({
   selectedMonth,
   onSelectMonth,
-  hideBalances,
-  onToggleHideBalances,
-  onOpenSettings,
-  showSettingsOnMobile = false,
-  alertCount = 0,
-  onOpenAlerts,
-}: MonthAndPrivacyControlsProps) {
+  align = 'right',
+}: MonthSelectorProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const current = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
+  const currentLabel = getMonthOptionLabel(selectedMonth);
+  const allSelected = isAllMonths(selectedMonth);
 
   useEffect(() => {
     if (!open) return;
@@ -38,54 +34,99 @@ export function MonthAndPrivacyControls({
     return () => document.removeEventListener('mousedown', handleOutside);
   }, [open]);
 
+  const menuAlignClass =
+    align === 'left'
+      ? 'left-0'
+      : align === 'responsive'
+      ? 'left-0 sm:left-auto sm:right-0'
+      : 'right-0';
+
+  return (
+    <div className="relative shrink-0" ref={containerRef}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={`Selecionar período: ${currentLabel}`}
+        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full bg-surface-container-lowest text-on-surface shadow-bolso-soft hover:bg-surface-container-low transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+      >
+        <Calendar className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+        <span className="text-xs font-semibold">{currentLabel}</span>
+        <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-hidden="true" />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Períodos disponíveis"
+          className={`absolute ${menuAlignClass} mt-2 w-40 rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container p-1.5 z-40`}
+        >
+          <div className="border-b border-surface-container mb-1 pb-1">
+            <button
+              type="button"
+              role="option"
+              aria-selected={allSelected}
+              onClick={() => {
+                onSelectMonth(ALL_MONTHS_KEY);
+                setOpen(false);
+              }}
+              className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                allSelected
+                  ? 'bg-surface-variant text-primary font-semibold'
+                  : 'text-on-surface hover:bg-surface-container-low'
+              }`}
+            >
+              Todos
+            </button>
+          </div>
+          {AVAILABLE_MONTHS.map((m) => {
+            const active = m.key === selectedMonth;
+            return (
+              <button
+                key={m.key}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onSelectMonth(m.key);
+                  setOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-surface-variant text-primary font-semibold'
+                    : 'text-on-surface hover:bg-surface-container-low'
+                }`}
+              >
+                {m.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface HeaderActionButtonsProps {
+  hideBalances: boolean;
+  onToggleHideBalances: () => void;
+  onOpenSettings?: () => void;
+  showSettingsOnMobile?: boolean;
+  alertCount?: number;
+  onOpenAlerts?: () => void;
+}
+
+export function HeaderActionButtons({
+  hideBalances,
+  onToggleHideBalances,
+  onOpenSettings,
+  showSettingsOnMobile = false,
+  alertCount = 0,
+  onOpenAlerts,
+}: HeaderActionButtonsProps) {
   return (
     <div className="flex items-center gap-2 shrink-0">
-      <div className="relative" ref={containerRef}>
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-haspopup="listbox"
-          aria-label={`Selecionar mês: ${current.label}`}
-          className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-full bg-surface-container-lowest text-on-surface shadow-bolso-soft hover:bg-surface-container-low transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-        >
-          <Calendar className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
-          <span className="text-xs font-semibold">{current.label}</span>
-          <ChevronDown className="w-3.5 h-3.5 text-on-surface-variant shrink-0" aria-hidden="true" />
-        </button>
-
-        {open && (
-          <div
-            role="listbox"
-            aria-label="Meses disponíveis"
-            className="absolute right-0 mt-2 w-40 rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container p-1.5 z-40"
-          >
-            {AVAILABLE_MONTHS.map((m) => {
-              const active = m.key === selectedMonth;
-              return (
-                <button
-                  key={m.key}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  onClick={() => {
-                    onSelectMonth(m.key);
-                    setOpen(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-surface-variant text-primary font-semibold'
-                      : 'text-on-surface hover:bg-surface-container-low'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
       <button
         type="button"
         onClick={onToggleHideBalances}
@@ -133,3 +174,34 @@ export function MonthAndPrivacyControls({
     </div>
   );
 }
+
+interface MonthAndPrivacyControlsProps extends HeaderActionButtonsProps {
+  selectedMonth: string;
+  onSelectMonth: (monthKey: string) => void;
+}
+
+export function MonthAndPrivacyControls({
+  selectedMonth,
+  onSelectMonth,
+  hideBalances,
+  onToggleHideBalances,
+  onOpenSettings,
+  showSettingsOnMobile = false,
+  alertCount = 0,
+  onOpenAlerts,
+}: MonthAndPrivacyControlsProps) {
+  return (
+    <div className="flex items-center gap-2 shrink-0">
+      <MonthSelector selectedMonth={selectedMonth} onSelectMonth={onSelectMonth} />
+      <HeaderActionButtons
+        hideBalances={hideBalances}
+        onToggleHideBalances={onToggleHideBalances}
+        onOpenSettings={onOpenSettings}
+        showSettingsOnMobile={showSettingsOnMobile}
+        alertCount={alertCount}
+        onOpenAlerts={onOpenAlerts}
+      />
+    </div>
+  );
+}
+

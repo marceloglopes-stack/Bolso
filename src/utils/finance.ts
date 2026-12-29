@@ -1,5 +1,5 @@
 import type { Account, Category, CreditCard, Transaction } from '../types/bolso';
-import { daysDiffFromToday, DEFAULT_MONTH_KEY, REFERENCE_TODAY } from './format';
+import { daysDiffFromToday, DEFAULT_MONTH_KEY, isAllMonths, REFERENCE_TODAY } from './format';
 
 export type StatementPeriodFilter = '7d' | 'mes' | 'anterior' | '90d' | 'todos';
 
@@ -7,6 +7,7 @@ export function getMonthTransactions(
   transactions: Transaction[],
   monthKey: string
 ): Transaction[] {
+  if (isAllMonths(monthKey)) return transactions;
   return transactions.filter((tx) => tx.date.startsWith(monthKey));
 }
 
@@ -59,6 +60,27 @@ export function computeCardInvoiceStats(
   transactions: Transaction[],
   selectedMonth: string
 ): { invoiceTotal: number; isPaid: boolean; items: Transaction[] } {
+  if (isAllMonths(selectedMonth)) {
+    const items = transactions
+      .filter((tx) => {
+        if (tx.accountKind !== 'card' || tx.accountId !== card.id) return false;
+        const invoiceMonth = tx.paidInvoiceMonth ?? tx.date.slice(0, 7);
+        return !card.paidInvoiceMonths.includes(invoiceMonth);
+      })
+      .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+
+    const itemsSum = items.reduce((sum, tx) => sum + tx.amount, 0);
+    const extraBase = card.paidInvoiceMonths.includes(DEFAULT_MONTH_KEY)
+      ? 0
+      : card.previousBalance;
+    const invoiceTotal = itemsSum + extraBase;
+    return {
+      invoiceTotal,
+      isPaid: items.length === 0 && extraBase === 0,
+      items,
+    };
+  }
+
   const items = transactions
     .filter((tx) => {
       if (tx.accountKind !== 'card' || tx.accountId !== card.id) return false;
@@ -128,7 +150,7 @@ export function filterStatementTransactions(params: {
         const diff = daysDiffFromToday(tx.date, referenceAnchorDate);
         if (diff < 0 || diff > 7) return false;
       } else if (periodFilter === 'mes') {
-        if (!tx.date.startsWith(selectedMonth)) return false;
+        if (!isAllMonths(selectedMonth) && !tx.date.startsWith(selectedMonth)) return false;
       } else if (periodFilter === 'anterior') {
         if (!tx.date.startsWith(prevMonthKey)) return false;
       } else if (periodFilter === '90d') {

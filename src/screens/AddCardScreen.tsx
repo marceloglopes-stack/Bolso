@@ -14,6 +14,7 @@ import {
   formatDayWithMonthShort,
   getNextMonthKey,
   parseBRLInput,
+  resolveConcreteMonthKey,
   resolveFallbackAccountId,
   validatePositiveAmount,
 } from '../utils/format';
@@ -45,11 +46,11 @@ export function AddCardScreen({
   onSave,
   onDelete,
 }: AddCardScreenProps) {
-  const [name, setName] = useState(editingCard?.name ?? 'Cartão Inter');
-  const [brand, setBrand] = useState<CardBrand>(editingCard?.brand ?? 'Mastercard');
-  const [last4, setLast4] = useState(editingCard?.last4 ?? '5190');
+  const [name, setName] = useState(editingCard?.name ?? '');
+  const [brand, setBrand] = useState<CardBrand>(editingCard?.brand ?? '');
+  const [last4, setLast4] = useState(editingCard?.last4 ?? '');
   const [limitRaw, setLimitRaw] = useState(() =>
-    editingCard ? formatBRLInput(editingCard.limit) : '3.500,00'
+    editingCard ? formatBRLInput(editingCard.limit) : '0,00'
   );
   const [closingDay, setClosingDay] = useState(editingCard?.closingDay ?? 28);
   const [dueDay, setDueDay] = useState(editingCard?.dueDay ?? 5);
@@ -81,19 +82,20 @@ export function AddCardScreen({
     }
     setError(null);
     const digits = last4.replace(/\D/g, '').padStart(4, '0').slice(-4);
+    const safeMonth = resolveConcreteMonthKey(selectedMonth);
     const nextClosingLabel =
       editingCard && editingCard.closingDay === closingDay
         ? editingCard.closingLabel
-        : formatDayWithMonthShort(closingDay, selectedMonth);
+        : formatDayWithMonthShort(closingDay, safeMonth);
     const nextDueLabel =
       editingCard && editingCard.dueDay === dueDay
         ? editingCard.dueLabel
-        : formatDayWithMonthShort(dueDay, getNextMonthKey(selectedMonth));
+        : formatDayWithMonthShort(dueDay, getNextMonthKey(safeMonth));
 
     onSave(
       {
         name: name.trim() || 'Novo cartão',
-        brand,
+        brand: brand.trim() || 'Não informada',
         last4: digits,
         limit: validLimit,
         closingDay,
@@ -125,7 +127,9 @@ export function AddCardScreen({
               {name.trim() || 'Novo cartão'}
             </span>
           </div>
-          <span className="text-xs font-semibold opacity-90 shrink-0">{brand}</span>
+          <span className="text-xs font-semibold opacity-90 shrink-0">
+            {brand.trim() || 'Bandeira'}
+          </span>
         </div>
 
         <div className="flex items-end justify-between gap-3">
@@ -155,33 +159,23 @@ export function AddCardScreen({
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Ex.: Nubank, Inter, Itaú..."
+            placeholder="Ex.: Cartão Aurora, Cartão Horizonte..."
             className={FIELD_INPUT_CLASS}
           />
         </div>
 
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-on-surface">Bandeira</span>
-          <div className="grid grid-cols-3 gap-2" role="group" aria-label="Selecionar bandeira">
-            {(['Mastercard', 'Visa', 'Elo'] as CardBrand[]).map((item) => {
-              const active = brand === item;
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setBrand(item)}
-                  className={`py-2.5 px-3 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-primary text-on-primary'
-                      : 'bg-surface-container-low text-on-surface-variant hover:bg-surface-container'
-                  }`}
-                >
-                  {item}
-                </button>
-              );
-            })}
-          </div>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="card-brand" className="text-xs font-semibold text-on-surface">
+            Bandeira ou rede
+          </label>
+          <input
+            id="card-brand"
+            type="text"
+            value={brand}
+            onChange={(e) => setBrand(e.target.value)}
+            placeholder="Ex.: Rede Estrela, Rede Norte, Loja..."
+            className={FIELD_INPUT_CLASS}
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3">

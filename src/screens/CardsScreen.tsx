@@ -10,7 +10,9 @@ import { computeCardInvoiceStats } from '../utils/finance';
 import {
   formatBRL,
   formatShortDate,
+  isAllMonths,
   maskValue,
+  resolveConcreteMonthKey,
   resolveFallbackAccountId,
 } from '../utils/format';
 
@@ -59,6 +61,7 @@ export function CardsScreen({
     resolveFallbackAccountId(accounts)
   );
 
+  const isAll = isAllMonths(selectedMonth);
   const activeCard = cards.find((c) => c.id === selectedCardId) ?? cards[0];
 
   const cardStats = useMemo(() => {
@@ -178,7 +181,8 @@ export function CardsScreen({
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1 min-w-0">
                 <span className="text-xs font-semibold text-on-surface-variant">
-                  Fatura atual · {activeCard.name} · {activeCard.brand}
+                  {isAll ? 'Faturas em aberto' : 'Fatura atual'} · {activeCard.name} ·{' '}
+                  {activeCard.brand}
                 </span>
                 <p className="font-display text-[32px] lg:text-[36px] font-bold text-on-surface leading-tight tabular-nums truncate">
                   {maskValue(formatBRL(activeStats.invoiceTotal), hideBalances)}
@@ -232,31 +236,38 @@ export function CardsScreen({
               </div>
             </div>
 
-            <button
-              type="button"
-              disabled={activeStats.isPaid || activeStats.invoiceTotal <= 0}
-              onClick={() => {
-                setDebitAccountId(resolveCardDebitAccount(activeCard));
-                setPayModalOpen(true);
-              }}
-              className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                activeStats.isPaid || activeStats.invoiceTotal <= 0
-                  ? 'bg-surface-container-low text-on-surface-variant cursor-not-allowed'
-                  : 'bg-primary text-on-primary hover:bg-primary-container active:scale-[0.99] cursor-pointer'
-              }`}
-            >
-              {activeStats.isPaid ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  <span>Fatura paga</span>
-                </>
-              ) : (
-                <>
-                  <Banknote className="w-4 h-4" aria-hidden="true" />
-                  <span>Pagar fatura</span>
-                </>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={isAll || activeStats.isPaid || activeStats.invoiceTotal <= 0}
+                onClick={() => {
+                  setDebitAccountId(resolveCardDebitAccount(activeCard));
+                  setPayModalOpen(true);
+                }}
+                className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  isAll || activeStats.isPaid || activeStats.invoiceTotal <= 0
+                    ? 'bg-surface-container-low text-on-surface-variant cursor-not-allowed'
+                    : 'bg-primary text-on-primary hover:bg-primary-container active:scale-[0.99] cursor-pointer'
+                }`}
+              >
+                {activeStats.isPaid ? (
+                  <>
+                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <span>{isAll ? 'Nenhuma fatura em aberto' : 'Fatura paga'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Banknote className="w-4 h-4" aria-hidden="true" />
+                    <span>Pagar fatura</span>
+                  </>
+                )}
+              </button>
+              {isAll && !activeStats.isPaid && (
+                <p className="text-xs text-center text-on-surface-variant">
+                  Selecione um mês específico no topo para pagar uma fatura.
+                </p>
               )}
-            </button>
+            </div>
           </section>
 
           {/* Invoice Purchases */}
@@ -338,7 +349,7 @@ export function CardsScreen({
                   activeCard.id,
                   debitAccountId,
                   activeStats.invoiceTotal,
-                  selectedMonth
+                  resolveConcreteMonthKey(selectedMonth)
                 );
                 setPayModalOpen(false);
               }}

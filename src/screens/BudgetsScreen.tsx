@@ -10,6 +10,7 @@ import {
   AVAILABLE_MONTHS,
   formatBRL,
   formatBRLInput,
+  isAllMonths,
   maskValue,
   validatePositiveAmount,
 } from '../utils/format';
@@ -63,6 +64,7 @@ export function BudgetsScreen({
   const [limitRaw, setLimitRaw] = useState(() => formatBRLInput(user.monthlyGlobalLimit));
   const [limitError, setLimitError] = useState<string | null>(null);
 
+  const isAll = isAllMonths(selectedMonth);
   const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
   const limit = user.monthlyGlobalLimit;
   const remaining = Math.max(0, limit - monthExpenses);
@@ -127,7 +129,9 @@ export function BudgetsScreen({
         <div className="flex items-start justify-between gap-3">
           <div className="flex flex-col gap-1 min-w-0">
             <span className="text-xs font-semibold text-on-surface-variant">
-              Limite de {monthObj.label.toLowerCase()}
+              {isAll
+                ? 'Gastos acumulados (todos os meses)'
+                : `Limite de ${monthObj.label.toLowerCase()}`}
             </span>
             <p className="font-display text-[32px] lg:text-[36px] font-bold text-on-surface leading-tight tabular-nums truncate">
               {maskValue(
@@ -137,7 +141,11 @@ export function BudgetsScreen({
             </p>
             <span className="text-xs text-on-surface-variant">
               {over
-                ? 'acima do teto mensal definido'
+                ? isAll
+                  ? 'acima da referência mensal definida'
+                  : 'acima do teto mensal definido'
+                : isAll
+                ? 'referência mensal considerando todos os meses'
                 : monthObj.daysLeft > 0
                 ? `disponíveis para os próximos ${monthObj.daysLeft} dias`
                 : `saldo restante de ${monthObj.label.toLowerCase()}`}

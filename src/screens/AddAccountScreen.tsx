@@ -9,14 +9,6 @@ import { Switch } from '../components/Modal';
 import type { Account, AccountType } from '../types/bolso';
 import { formatBRLInput, parseBRLInput } from '../utils/format';
 
-const INSTITUTION_OPTIONS = [
-  { value: 'Nubank', label: 'Nubank' },
-  { value: 'Itaú', label: 'Itaú' },
-  { value: 'Banco Inter', label: 'Banco Inter' },
-  { value: 'Banco do Brasil', label: 'Banco do Brasil' },
-  { value: 'Dinheiro em espécie', label: 'Dinheiro em espécie / Outra' },
-];
-
 interface AddAccountScreenProps {
   editingAccount?: Account | null;
   canDelete?: boolean;
@@ -31,25 +23,23 @@ export function AddAccountScreen({
   onDelete,
 }: AddAccountScreenProps) {
   const [balanceRaw, setBalanceRaw] = useState(() =>
-    editingAccount ? formatBRLInput(editingAccount.initialBalance) : '1.250,00'
+    editingAccount ? formatBRLInput(editingAccount.initialBalance) : '0,00'
   );
   const [type, setType] = useState<AccountType>(editingAccount?.type ?? 'Conta corrente');
-  const [name, setName] = useState(editingAccount?.name ?? 'Conta Nubank');
-  const [institution, setInstitution] = useState(editingAccount?.institution ?? 'Nubank');
+  const [name, setName] = useState(editingAccount?.name ?? '');
+  const [institution, setInstitution] = useState(editingAccount?.institution ?? '');
   const [includeInDashboard, setIncludeInDashboard] = useState(
     editingAccount?.includeInDashboard ?? true
   );
 
-  const institutionOptions = INSTITUTION_OPTIONS.some((o) => o.value === institution)
-    ? INSTITUTION_OPTIONS
-    : [{ value: institution, label: institution }, ...INSTITUTION_OPTIONS];
-
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const trimmedInstitution = institution.trim();
     onSave(
       {
         name: name.trim() || 'Nova conta',
-        institution,
+        institution:
+          trimmedInstitution || (type === 'Carteira' ? 'Dinheiro em espécie' : 'Não informada'),
         type,
         initialBalance: parseBRLInput(balanceRaw),
         includeInDashboard,
@@ -125,18 +115,14 @@ export function AddAccountScreen({
           <label htmlFor="account-bank" className="text-xs font-semibold text-on-surface">
             Instituição
           </label>
-          <select
+          <input
             id="account-bank"
+            type="text"
             value={institution}
             onChange={(e) => setInstitution(e.target.value)}
+            placeholder="Ex.: Banco Aurora, Cooperativa Sol..."
             className={FIELD_INPUT_CLASS}
-          >
-            {institutionOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          />
         </div>
 
         <div className="flex items-center justify-between gap-4 pt-1">

@@ -22,6 +22,7 @@ import {
   formatShortDate,
   getColorTokenClasses,
   getFirstName,
+  isAllMonths,
   maskValue,
   REFERENCE_TODAY,
   REFERENCE_YESTERDAY,
@@ -69,6 +70,7 @@ export function DashboardScreen({
   const [period, setPeriod] = useState<'semana' | 'mes'>('mes');
   const [selectedCatCard, setSelectedCatCard] = useState<string>('moradia');
 
+  const isAll = isAllMonths(selectedMonth);
   const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
   const limit = user.monthlyGlobalLimit;
   const rawLimitPct = limit > 0 ? Math.round((monthExpenses / limit) * 100) : 0;
@@ -189,7 +191,7 @@ export function DashboardScreen({
             <div className="flex items-start justify-between gap-3">
               <div className="flex flex-col gap-1 min-w-0">
                 <span className="text-xs font-semibold text-on-surface-variant">
-                  Saldo disponível
+                  {isAll ? 'Saldo acumulado' : 'Saldo disponível'}
                 </span>
                 <p className="font-display text-[32px] lg:text-[38px] font-bold text-on-surface leading-tight tracking-tight tabular-nums truncate">
                   {maskValue(formatBRL(availableBalance), hideBalances)}
@@ -233,7 +235,9 @@ export function DashboardScreen({
 
             <div className="flex flex-col gap-2 pt-1">
               <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-on-surface">Limite mensal</span>
+                <span className="font-semibold text-on-surface">
+                  {isAll ? 'Limite (ref. mensal)' : 'Limite mensal'}
+                </span>
                 <span className="text-on-surface-variant tabular-nums">
                   <strong className="font-semibold text-on-surface">
                     {maskValue(formatBRL(monthExpenses), hideBalances, true)}
@@ -249,7 +253,11 @@ export function DashboardScreen({
               />
               <p className="text-xs text-on-surface-variant tabular-nums">
                 {remaining >= 0
-                  ? `Você ainda tem ${maskValue(formatBRL(remaining), hideBalances, true)} livres em ${monthObj.label.toLowerCase()}.`
+                  ? isAll
+                    ? `Você ainda tem ${maskValue(formatBRL(remaining), hideBalances, true)} dentro da referência mensal considerando todos os meses.`
+                    : `Você ainda tem ${maskValue(formatBRL(remaining), hideBalances, true)} livres em ${monthObj.label.toLowerCase()}.`
+                  : isAll
+                  ? `O total acumulado ultrapassou a referência mensal em ${maskValue(formatBRL(Math.abs(remaining)), hideBalances, true)}.`
                   : `Você ultrapassou o limite mensal em ${maskValue(formatBRL(Math.abs(remaining)), hideBalances, true)}.`}
               </p>
             </div>
@@ -366,7 +374,9 @@ export function DashboardScreen({
             {recentTransactions.length === 0 ? (
               <div className="px-4 py-10 text-center flex flex-col items-center gap-2">
                 <p className="text-sm font-medium text-on-surface">
-                  Sem movimentações em {monthObj.label.toLowerCase()}
+                  {isAll
+                    ? 'Sem movimentações registradas'
+                    : `Sem movimentações em ${monthObj.label.toLowerCase()}`}
                 </p>
                 <button
                   type="button"

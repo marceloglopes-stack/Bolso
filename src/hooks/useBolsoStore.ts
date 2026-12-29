@@ -16,7 +16,7 @@ import {
   computeMonthlyTotals,
   getMonthTransactions,
 } from '../utils/finance';
-import { AVAILABLE_MONTHS, DEFAULT_MONTH_KEY, getInitials } from '../utils/format';
+import { AVAILABLE_MONTHS, DEFAULT_MONTH_KEY, getInitials, isAllMonths } from '../utils/format';
 import {
   generateId,
   loadInitialState,
@@ -114,7 +114,11 @@ export function useBolsoStore() {
         );
       }
       const txMonth = payload.date.slice(0, 7);
-      if (txMonth !== selectedMonth && AVAILABLE_MONTHS.some((m) => m.key === txMonth)) {
+      if (
+        !isAllMonths(selectedMonth) &&
+        txMonth !== selectedMonth &&
+        AVAILABLE_MONTHS.some((m) => m.key === txMonth)
+      ) {
         setSelectedMonth(txMonth);
       }
     },
@@ -410,6 +414,26 @@ export function useBolsoStore() {
     [showToast]
   );
 
+  const clearTransactionsAndBalances = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      user: {
+        ...prev.user,
+        readAlertKeys: [],
+      },
+      accounts: prev.accounts.map((acc) => ({ ...acc, initialBalance: 0 })),
+      cards: prev.cards.map((card) => ({
+        ...card,
+        previousBalance: 0,
+        paidInvoiceMonths: [],
+      })),
+      goals: prev.goals.map((goal) => ({ ...goal, currentAmount: 0 })),
+      transactions: [],
+    }));
+    setSelectedMonth(DEFAULT_MONTH_KEY);
+    showToast('Lançamentos limpos e saldos zerados');
+  }, [showToast]);
+
   const resetAllData = useCallback(() => {
     setState(INITIAL_STATE);
     setHideBalances(false);
@@ -451,6 +475,7 @@ export function useBolsoStore() {
     depositGoal,
     deleteGoal,
     updateUser,
+    clearTransactionsAndBalances,
     resetAllData,
   };
 }

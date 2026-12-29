@@ -28,6 +28,7 @@ import {
   formatBRL,
   formatDayHeading,
   getPreviousMonthKey,
+  isAllMonths,
   maskValue,
 } from '../utils/format';
 
@@ -62,6 +63,7 @@ export function StatementScreen({
   const [draftPeriod, setDraftPeriod] = useState<StatementPeriodFilter>('mes');
   const [draftCategory, setDraftCategory] = useState<string>('todas');
 
+  const isAll = isAllMonths(selectedMonth);
   const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
   const prevMonthKey = getPreviousMonthKey(selectedMonth);
   const prevMonthObj = AVAILABLE_MONTHS.find((m) => m.key === prevMonthKey);
@@ -129,20 +131,27 @@ export function StatementScreen({
     return base;
   }, [categories, validCategoryFilter]);
 
-  const periodOptions: { id: StatementPeriodFilter; label: string }[] = [
-    { id: '7d', label: '7 dias' },
-    { id: 'mes', label: monthObj.label },
-    { id: 'anterior', label: prevMonthObj ? prevMonthObj.label : 'Mês passado' },
-    { id: '90d', label: '90 dias' },
-    { id: 'todos', label: 'Todos' },
-  ];
+  const periodOptions: { id: StatementPeriodFilter; label: string }[] = isAll
+    ? [
+        { id: 'mes', label: 'Todos os meses' },
+        { id: '7d', label: '7 dias' },
+        { id: '90d', label: '90 dias' },
+      ]
+    : [
+        { id: '7d', label: '7 dias' },
+        { id: 'mes', label: monthObj.label },
+        { id: 'anterior', label: prevMonthObj ? prevMonthObj.label : 'Mês passado' },
+        { id: '90d', label: '90 dias' },
+        { id: 'todos', label: 'Todos os meses' },
+      ];
 
   const activeFilterCount =
     (periodFilter !== 'mes' ? 1 : 0) + (validCategoryFilter !== 'todas' ? 1 : 0);
   const hasFilters = activeFilterCount > 0 || query.trim() !== '';
 
   const activePeriodLabel =
-    periodOptions.find((p) => p.id === periodFilter)?.label ?? monthObj.label;
+    periodOptions.find((p) => p.id === periodFilter)?.label ??
+    (isAll ? 'Todos os meses' : monthObj.label);
   const activeCategoryLabel =
     filterOptions.find((c) => c.id === validCategoryFilter)?.label ?? 'Todas';
 

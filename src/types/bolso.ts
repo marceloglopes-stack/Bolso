@@ -63,7 +63,7 @@ export interface Account {
   includeInDashboard: boolean;
 }
 
-export type CardBrand = 'Mastercard' | 'Visa' | 'Elo';
+export type CardBrand = string;
 
 export interface CreditCard {
   id: string;
@@ -131,9 +131,11 @@ export interface UserProfile {
   dueReminders: boolean;
   reminderDaysBefore: number;
   pushNotificationsEnabled: boolean;
+  readAlertKeys: string[];
   pinLockEnabled: boolean;
   pinHash?: string;
   pinSalt?: string;
+  pinLength?: number;
   biometricEnabled: boolean;
   biometricCredentialId?: string;
   darkMode: boolean;

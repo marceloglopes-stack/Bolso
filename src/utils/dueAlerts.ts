@@ -134,9 +134,13 @@ export function computeDueAlerts(params: {
   });
 }
 
+export function buildAlertReadKey(alert: Pick<DueAlert, 'id' | 'status' | 'dueDate'>): string {
+  return `${alert.id}:${alert.status}:${alert.dueDate}`;
+}
+
 export function buildAlertsDigestSignature(alerts: DueAlert[], todayIso: string): string {
   const ids = alerts
-    .map((a) => `${a.id}:${a.status}`)
+    .map((a) => buildAlertReadKey(a))
     .sort()
     .join('|');
   return `${todayIso}::${ids}`;

@@ -17,7 +17,7 @@ interface PinActionModalProps {
   currentHash?: string;
   currentSalt?: string;
   onClose: () => void;
-  onSavePin: (credentials: { pinHash: string; pinSalt: string }) => void;
+  onSavePin: (credentials: { pinHash: string; pinSalt: string; pinLength: number }) => void;
   onDisablePin: () => void;
 }
 

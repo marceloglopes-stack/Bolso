@@ -9,6 +9,15 @@ export function isValidPin(pin: string): boolean {
   return new RegExp(`^\\d{${MIN_PIN_LENGTH},${MAX_PIN_LENGTH}}$`).test(pin);
 }
 
+export function isValidPinLength(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_PIN_LENGTH &&
+    value <= MAX_PIN_LENGTH
+  );
+}
+
 export function sanitizePinInput(raw: string): string {
   return raw.replace(/\D/g, '').slice(0, MAX_PIN_LENGTH);
 }
@@ -60,7 +69,7 @@ async function derivePinHash(pin: string, saltBytes: Uint8Array<ArrayBuffer>): P
 
 export async function createPinCredentials(
   pin: string
-): Promise<{ pinHash: string; pinSalt: string }> {
+): Promise<{ pinHash: string; pinSalt: string; pinLength: number }> {
   const saltBuffer = new ArrayBuffer(SALT_BYTES);
   const saltBytes = new Uint8Array(saltBuffer);
   window.crypto.getRandomValues(saltBytes);
@@ -68,6 +77,7 @@ export async function createPinCredentials(
   return {
     pinHash,
     pinSalt: bytesToHex(saltBytes),
+    pinLength: pin.length,
   };
 }
 

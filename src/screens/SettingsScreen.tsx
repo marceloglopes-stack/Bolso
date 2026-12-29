@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Shapes,
   Smartphone,
+  Trash2,
 } from 'lucide-react';
 import { ReminderDaysModal } from '../components/DueAlertsModal';
 import { Switch } from '../components/Modal';
@@ -21,6 +22,7 @@ import {
   AccountsManagerModal,
   CategoriesManagerModal,
   ClosingDayModal,
+  ConfirmClearDataModal,
   ConfirmResetModal,
   EditProfileModal,
 } from '../components/SettingsModals';
@@ -52,6 +54,9 @@ interface SettingsScreenProps {
   onEditCategory: (category: Category) => void;
   onDeleteCategory: (categoryId: string) => void;
   onNavigate: (screen: ScreenId) => void;
+  transactionCount: number;
+  hasDataToClear: boolean;
+  onClearData: () => void;
   onResetAllData: () => void;
 }
 
@@ -69,13 +74,17 @@ export function SettingsScreen({
   onEditCategory,
   onDeleteCategory,
   onNavigate,
+  transactionCount,
+  hasDataToClear,
+  onClearData,
   onResetAllData,
 }: SettingsScreenProps) {
   const [editProfileOpen, setEditProfileOpen] = useState(false);
   const [closingModalOpen, setClosingModalOpen] = useState(false);
   const [accountsModalOpen, setAccountsModalOpen] = useState(false);
   const [categoriesModalOpen, setCategoriesModalOpen] = useState(false);
-  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [pinModalMode, setPinModalMode] = useState<PinModalMode>(null);
   const [biometricAvailable, setBiometricAvailable] = useState(false);
   const [biometricBusy, setBiometricBusy] = useState(false);
@@ -472,25 +481,61 @@ export function SettingsScreen({
       </section>
 
       {/* Data Management */}
-      <section aria-label="Gerenciamento de dados" className="flex flex-col gap-3 pt-1">
-        <div className="flex items-center justify-center gap-6 pt-1">
-          <button
-            type="button"
-            onClick={onResetAllData}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant hover:text-primary cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Restaurar exemplo</span>
-          </button>
+      <section aria-label="Gerenciamento de dados" className="flex flex-col gap-2.5">
+        <h2 className="text-xs font-semibold text-on-surface-variant px-1">Dados do aplicativo</h2>
 
-          <button
-            type="button"
-            onClick={() => setDeleteConfirmOpen(true)}
-            className="text-xs font-semibold text-error hover:underline cursor-pointer"
-          >
-            Excluir meus dados
-          </button>
-        </div>
+        <ul className="bg-surface-container-lowest rounded-[20px] p-2 shadow-bolso divide-y divide-surface-container">
+          <li>
+            <button
+              type="button"
+              disabled={!hasDataToClear}
+              onClick={() => setClearConfirmOpen(true)}
+              className="w-full px-3 py-3 flex items-center justify-between gap-3 rounded-xl hover:bg-surface-container-low disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-error-container/30 text-error inline-flex items-center justify-center shrink-0">
+                  <Trash2 className="w-[18px] h-[18px]" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-on-surface">
+                    Limpar lançamentos
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    {!hasDataToClear
+                      ? 'Base já está zerada'
+                      : transactionCount > 0
+                      ? `Zera ${transactionCount === 1 ? '1 lançamento' : `${transactionCount} lançamentos`} e saldos iniciais`
+                      : 'Zera saldos iniciais, faturas e metas'}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-[18px] h-[18px] text-on-surface-variant shrink-0" aria-hidden="true" />
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              onClick={() => setResetConfirmOpen(true)}
+              className="w-full px-3 py-3 flex items-center justify-between gap-3 rounded-xl hover:bg-surface-container-low transition-colors text-left cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="w-9 h-9 rounded-xl bg-surface-container-low text-primary inline-flex items-center justify-center shrink-0">
+                  <RotateCcw className="w-[18px] h-[18px]" aria-hidden="true" />
+                </span>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-semibold text-on-surface">
+                    Restaurar base de exemplo
+                  </span>
+                  <span className="text-xs text-on-surface-variant">
+                    Carrega novamente os dados de demonstração
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-[18px] h-[18px] text-on-surface-variant shrink-0" aria-hidden="true" />
+            </button>
+          </li>
+        </ul>
       </section>
 
       <EditProfileModal
@@ -530,11 +575,22 @@ export function SettingsScreen({
         onNavigate={onNavigate}
       />
 
-      <ConfirmResetModal
-        open={deleteConfirmOpen}
-        onClose={() => setDeleteConfirmOpen(false)}
+      <ConfirmClearDataModal
+        open={clearConfirmOpen}
+        transactionCount={transactionCount}
+        onClose={() => setClearConfirmOpen(false)}
         onConfirm={() => {
-          setDeleteConfirmOpen(false);
+          setClearConfirmOpen(false);
+          onClearData();
+          onNavigate('dashboard');
+        }}
+      />
+
+      <ConfirmResetModal
+        open={resetConfirmOpen}
+        onClose={() => setResetConfirmOpen(false)}
+        onConfirm={() => {
+          setResetConfirmOpen(false);
           onResetAllData();
           onNavigate('dashboard');
         }}
@@ -546,8 +602,8 @@ export function SettingsScreen({
         currentHash={user.pinHash}
         currentSalt={user.pinSalt}
         onClose={() => setPinModalMode(null)}
-        onSavePin={({ pinHash, pinSalt }) =>
-          onUpdateUser({ pinLockEnabled: true, pinHash, pinSalt })
+        onSavePin={({ pinHash, pinSalt, pinLength }) =>
+          onUpdateUser({ pinLockEnabled: true, pinHash, pinSalt, pinLength })
         }
         onDisablePin={() => {
           setBiometricError(null);
@@ -555,6 +611,7 @@ export function SettingsScreen({
             pinLockEnabled: false,
             pinHash: undefined,
             pinSalt: undefined,
+            pinLength: undefined,
             biometricEnabled: false,
             biometricCredentialId: undefined,
           });

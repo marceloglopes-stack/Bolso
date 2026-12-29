@@ -289,7 +289,7 @@ export function AddTransactionScreen({
             type="text"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ex.: Padaria, Mercado, Uber..."
+            placeholder="Ex.: Padaria, Mercado, Transporte..."
             className={FIELD_INPUT_CLASS}
           />
         </div>

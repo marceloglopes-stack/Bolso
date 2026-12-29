@@ -22,9 +22,25 @@ export const SHORT_MONTHS = [
 ] as const;
 
 export const DEFAULT_MONTH_KEY = '2026-12';
+export const ALL_MONTHS_KEY = 'todos';
 export const DEFAULT_ACCOUNT_ID = 'conta-principal';
 export const REFERENCE_TODAY = '2026-12-25';
 export const REFERENCE_YESTERDAY = '2026-12-24';
+
+export function isAllMonths(monthKey: string): boolean {
+  return monthKey === ALL_MONTHS_KEY;
+}
+
+export function resolveConcreteMonthKey(monthKey: string): string {
+  return isAllMonths(monthKey) || !/^\d{4}-\d{2}$/.test(monthKey)
+    ? DEFAULT_MONTH_KEY
+    : monthKey;
+}
+
+export function getMonthOptionLabel(monthKey: string): string {
+  if (isAllMonths(monthKey)) return 'Todos';
+  return AVAILABLE_MONTHS.find((m) => m.key === monthKey)?.label ?? AVAILABLE_MONTHS[0].label;
+}
 
 export function resolveFallbackAccountId(accounts: { id: string }[]): string {
   return accounts[0]?.id ?? DEFAULT_ACCOUNT_ID;
@@ -117,31 +133,26 @@ export function formatShortDate(isoDate: string): string {
 }
 
 export function getPreviousMonthKey(monthKey: string): string {
-  const [yearStr, monthStr] = monthKey.split('-');
+  const safeKey = resolveConcreteMonthKey(monthKey);
+  const [yearStr, monthStr] = safeKey.split('-');
   const year = Number(yearStr);
   const month = Number(monthStr);
-  if (!year || !month) {
-    const [defY, defM] = DEFAULT_MONTH_KEY.split('-').map(Number);
-    return defM === 1 ? `${defY - 1}-12` : `${defY}-${String(defM - 1).padStart(2, '0')}`;
-  }
   if (month === 1) return `${year - 1}-12`;
   return `${year}-${String(month - 1).padStart(2, '0')}`;
 }
 
 export function getNextMonthKey(monthKey: string): string {
-  const [yearStr, monthStr] = monthKey.split('-');
+  const safeKey = resolveConcreteMonthKey(monthKey);
+  const [yearStr, monthStr] = safeKey.split('-');
   const year = Number(yearStr);
   const month = Number(monthStr);
-  if (!year || !month) {
-    const [defY, defM] = DEFAULT_MONTH_KEY.split('-').map(Number);
-    return defM === 12 ? `${defY + 1}-01` : `${defY}-${String(defM + 1).padStart(2, '0')}`;
-  }
   if (month === 12) return `${year + 1}-01`;
   return `${year}-${String(month + 1).padStart(2, '0')}`;
 }
 
 export function formatDayWithMonthShort(day: number, monthKey: string): string {
-  const [, monthStr] = monthKey.split('-');
+  const safeKey = resolveConcreteMonthKey(monthKey);
+  const [, monthStr] = safeKey.split('-');
   const monthIndex = Number(monthStr) - 1;
   const monthLabel = SHORT_MONTHS[monthIndex] ?? SHORT_MONTHS[0];
   return `${String(day).padStart(2, '0')} ${monthLabel}`;

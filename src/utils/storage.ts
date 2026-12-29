@@ -1,5 +1,6 @@
 import { INITIAL_STATE } from '../data/seed';
 import type { AppState } from '../types/bolso';
+import { isValidPinLength } from './pin';
 
 export const STORAGE_KEY = 'bolso_app_state_v1';
 
@@ -77,6 +78,15 @@ export function loadInitialState(): AppState {
         typeof userCandidate.pushNotificationsEnabled === 'boolean'
           ? userCandidate.pushNotificationsEnabled
           : INITIAL_STATE.user.pushNotificationsEnabled,
+      readAlertKeys: Array.isArray(userCandidate.readAlertKeys)
+        ? Array.from(
+            new Set(
+              userCandidate.readAlertKeys.filter(
+                (item): item is string => typeof item === 'string' && item.length > 0
+              )
+            )
+          ).slice(-200)
+        : INITIAL_STATE.user.readAlertKeys,
       pinHash:
         typeof userCandidate.pinHash === 'string' && userCandidate.pinHash.length > 0
           ? userCandidate.pinHash
@@ -91,6 +101,15 @@ export function loadInitialState(): AppState {
         userCandidate.pinHash.length > 0 &&
         typeof userCandidate.pinSalt === 'string' &&
         userCandidate.pinSalt.length > 0,
+      pinLength:
+        userCandidate.pinLockEnabled === true &&
+        typeof userCandidate.pinHash === 'string' &&
+        userCandidate.pinHash.length > 0 &&
+        typeof userCandidate.pinSalt === 'string' &&
+        userCandidate.pinSalt.length > 0 &&
+        isValidPinLength(userCandidate.pinLength)
+          ? userCandidate.pinLength
+          : undefined,
       biometricCredentialId:
         typeof userCandidate.biometricCredentialId === 'string' &&
         /^[A-Za-z0-9\-_]+$/.test(userCandidate.biometricCredentialId)

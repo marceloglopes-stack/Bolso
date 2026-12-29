@@ -26,6 +26,7 @@ import type {
   TransactionType,
 } from './types/bolso';
 import {
+  buildAlertReadKey,
   buildAlertsDigestSignature,
   computeDueAlerts,
   getLocalTodayIsoDate,
@@ -118,6 +119,13 @@ export default function App() {
     }
   };
 
+  const handleClearData = () => {
+    store.clearTransactionsAndBalances();
+    setStatementCategoryFilter('todas');
+    setAlertsModalOpen(false);
+    autoShownAlertsRef.current = false;
+  };
+
   const handleResetAllData = () => {
     store.resetAllData();
     setStatementCategoryFilter('todas');
@@ -147,32 +155,37 @@ export default function App() {
     });
   }, [state.user.dueReminders, state.user.reminderDaysBefore, state.cards, state.transactions]);
 
-  // Open the due/overdue alerts pop-up once per app session after unlock
+  const unreadDueAlerts = useMemo(() => {
+    const readSet = new Set(state.user.readAlertKeys);
+    return dueAlerts.filter((alert) => !readSet.has(buildAlertReadKey(alert)));
+  }, [dueAlerts, state.user.readAlertKeys]);
+
+  // Open the due/overdue alerts pop-up once per app session when there are unread alerts
   useEffect(() => {
     if (isLocked || autoShownAlertsRef.current) return;
     autoShownAlertsRef.current = true;
-    if (state.user.dueReminders && dueAlerts.length > 0) {
+    if (state.user.dueReminders && unreadDueAlerts.length > 0) {
       setAlertsModalOpen(true);
     }
-  }, [isLocked, state.user.dueReminders, dueAlerts.length]);
+  }, [isLocked, state.user.dueReminders, unreadDueAlerts.length]);
 
-  // Send a deduplicated local push notification once per day per alert state
+  // Send a deduplicated local push notification once per day for unread alerts
   useEffect(() => {
     if (
       isLocked ||
       !state.user.dueReminders ||
       !state.user.pushNotificationsEnabled ||
-      dueAlerts.length === 0 ||
+      unreadDueAlerts.length === 0 ||
       getNotificationPermission() !== 'granted'
     ) {
       return;
     }
 
     const todayIso = getLocalTodayIsoDate();
-    const signature = buildAlertsDigestSignature(dueAlerts, todayIso);
+    const signature = buildAlertsDigestSignature(unreadDueAlerts, todayIso);
     if (!shouldSendDailyDigest(signature)) return;
 
-    const { title, body } = summarizeDueAlerts(dueAlerts, state.user.hideBalancesOnOpen);
+    const { title, body } = summarizeDueAlerts(unreadDueAlerts, state.user.hideBalancesOnOpen);
     void showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' }).then((sent) => {
       if (sent) {
         markDailyDigestSent(signature);
@@ -183,17 +196,36 @@ export default function App() {
     state.user.dueReminders,
     state.user.pushNotificationsEnabled,
     state.user.hideBalancesOnOpen,
-    dueAlerts,
+    unreadDueAlerts,
   ]);
+
+  const handleMarkAlertRead = (alertKey: string) => {
+    const next = Array.from(new Set([...state.user.readAlertKeys, alertKey])).slice(-200);
+    store.updateUser({ readAlertKeys: next }, true);
+  };
+
+  const handleMarkAlertUnread = (alertKey: string) => {
+    store.updateUser(
+      { readAlertKeys: state.user.readAlertKeys.filter((key) => key !== alertKey) },
+      true
+    );
+  };
+
+  const handleMarkAllAlertsRead = (alertKeys: string[]) => {
+    const next = Array.from(new Set([...state.user.readAlertKeys, ...alertKeys])).slice(-200);
+    store.updateUser({ readAlertKeys: next }, true);
+  };
 
   const handleEnablePushFromModal = async () => {
     const permission = await requestNotificationPermission();
     if (permission === 'granted') {
       store.updateUser({ pushNotificationsEnabled: true });
-      const { title, body } = summarizeDueAlerts(dueAlerts, state.user.hideBalancesOnOpen);
-      const sent = await showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' });
-      if (sent) {
-        markDailyDigestSent(buildAlertsDigestSignature(dueAlerts, getLocalTodayIsoDate()));
+      if (unreadDueAlerts.length > 0) {
+        const { title, body } = summarizeDueAlerts(unreadDueAlerts, state.user.hideBalancesOnOpen);
+        const sent = await showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' });
+        if (sent) {
+          markDailyDigestSent(buildAlertsDigestSignature(unreadDueAlerts, getLocalTodayIsoDate()));
+        }
       }
     }
   };
@@ -262,7 +294,12 @@ export default function App() {
           user={state.user}
           pinHash={state.user.pinHash}
           pinSalt={state.user.pinSalt}
-          onUnlock={() => setIsLocked(false)}
+          onUnlock={(unlockedPinLength) => {
+            if (unlockedPinLength && state.user.pinLength !== unlockedPinLength) {
+              store.updateUser({ pinLength: unlockedPinLength }, true);
+            }
+            setIsLocked(false);
+          }}
           onResetData={() => {
             handleResetAllData();
             setScreen('dashboard');
@@ -310,7 +347,7 @@ export default function App() {
               setStatementCategoryFilter(catId);
               navigateTo('statement');
             }}
-            alertCount={dueAlerts.length}
+            alertCount={unreadDueAlerts.length}
             onOpenAlerts={() => setAlertsModalOpen(true)}
           />
         )}
@@ -426,6 +463,16 @@ export default function App() {
               if (next === 'add-category') setEditingCategory(null);
               navigateTo(next);
             }}
+            transactionCount={state.transactions.length}
+            hasDataToClear={
+              state.transactions.length > 0 ||
+              state.accounts.some((a) => a.initialBalance !== 0) ||
+              state.cards.some(
+                (c) => c.previousBalance !== 0 || c.paidInvoiceMonths.length > 0
+              ) ||
+              state.goals.some((g) => g.currentAmount !== 0)
+            }
+            onClearData={handleClearData}
             onResetAllData={handleResetAllData}
           />
         )}
@@ -532,6 +579,7 @@ export default function App() {
       <DueAlertsModal
         open={alertsModalOpen}
         alerts={dueAlerts}
+        readAlertKeys={state.user.readAlertKeys}
         hideBalances={store.hideBalances}
         canOfferPush={canOfferPushInModal}
         onClose={() => setAlertsModalOpen(false)}
@@ -544,6 +592,9 @@ export default function App() {
           setAlertsModalOpen(false);
           navigateTo('cards');
         }}
+        onMarkAlertRead={handleMarkAlertRead}
+        onMarkAlertUnread={handleMarkAlertUnread}
+        onMarkAllRead={handleMarkAllAlertsRead}
         onEnablePush={() => void handleEnablePushFromModal()}
       />
     </>

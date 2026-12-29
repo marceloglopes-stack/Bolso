@@ -10,6 +10,7 @@ import {
   MAX_PIN_LENGTH,
   MIN_PIN_LENGTH,
   isValidPin,
+  isValidPinLength,
   verifyPin,
 } from '../utils/pin';
 
@@ -17,7 +18,7 @@ interface PinLockOverlayProps {
   user: UserProfile;
   pinHash: string;
   pinSalt: string;
-  onUnlock: () => void;
+  onUnlock: (unlockedPinLength?: number) => void;
   onResetData: () => void;
 }
 
@@ -39,6 +40,9 @@ export function PinLockOverlay({
 
   const biometricReady = hasBiometricConfigured(user) && biometricAvailable;
   const firstName = user.name.trim().split(/\s+/)[0] || 'Olá';
+  const expectedPinLength = isValidPinLength(user.pinLength) ? user.pinLength : null;
+  const dotCount = expectedPinLength ?? MAX_PIN_LENGTH;
+  const minRequiredLength = expectedPinLength ?? MIN_PIN_LENGTH;
 
   useEffect(() => {
     let active = true;
@@ -60,9 +64,9 @@ export function PinLockOverlay({
     (digit: string) => {
       if (isVerifying || confirmingReset) return;
       setError(null);
-      setPin((prev) => (prev.length < MAX_PIN_LENGTH ? `${prev}${digit}` : prev));
+      setPin((prev) => (prev.length < dotCount ? `${prev}${digit}` : prev));
     },
-    [isVerifying, confirmingReset]
+    [isVerifying, confirmingReset, dotCount]
   );
 
   const handleBackspace = useCallback(() => {
@@ -79,8 +83,12 @@ export function PinLockOverlay({
 
   const handleUnlock = useCallback(async () => {
     if (isVerifying || confirmingReset) return;
-    if (!isValidPin(pin)) {
-      setError(`Digite de ${MIN_PIN_LENGTH} a ${MAX_PIN_LENGTH} dígitos.`);
+    if (expectedPinLength !== null ? pin.length !== expectedPinLength : !isValidPin(pin)) {
+      setError(
+        expectedPinLength !== null
+          ? `Digite os ${expectedPinLength} dígitos do seu PIN.`
+          : `Digite de ${MIN_PIN_LENGTH} a ${MAX_PIN_LENGTH} dígitos.`
+      );
       return;
     }
 
@@ -89,7 +97,7 @@ export function PinLockOverlay({
     try {
       const valid = await verifyPin(pin, pinHash, pinSalt);
       if (valid) {
-        onUnlock();
+        onUnlock(pin.length);
         return;
       }
       setPin('');
@@ -100,7 +108,7 @@ export function PinLockOverlay({
     } finally {
       setIsVerifying(false);
     }
-  }, [pin, pinHash, pinSalt, isVerifying, confirmingReset, onUnlock]);
+  }, [pin, pinHash, pinSalt, isVerifying, confirmingReset, expectedPinLength, onUnlock]);
 
   const handleBiometricUnlock = useCallback(async () => {
     if (isVerifying || confirmingReset || !hasBiometricConfigured(user)) return;
@@ -168,6 +176,8 @@ export function PinLockOverlay({
             <p className="text-xs text-on-surface-variant">
               {confirmingReset
                 ? 'Confirme a restauração para remover o bloqueio'
+                : expectedPinLength !== null
+                ? `Digite seu PIN (${expectedPinLength} dígitos)`
                 : `Digite seu PIN (${MIN_PIN_LENGTH} a ${MAX_PIN_LENGTH} dígitos)`}
             </p>
           </div>
@@ -205,9 +215,9 @@ export function PinLockOverlay({
             <div className="flex flex-col items-center gap-2 w-full">
               <div
                 className="flex items-center justify-center gap-3 h-8"
-                aria-label={`${pin.length} ${pin.length === 1 ? 'dígito informado' : 'dígitos informados'}`}
+                aria-label={`${pin.length} de ${dotCount} dígitos informados`}
               >
-                {Array.from({ length: MAX_PIN_LENGTH }, (_, idx) => {
+                {Array.from({ length: dotCount }, (_, idx) => {
                   const filled = idx < pin.length;
                   return (
                     <span
@@ -215,7 +225,7 @@ export function PinLockOverlay({
                       className={`w-3.5 h-3.5 rounded-full transition-all ${
                         filled
                           ? 'bg-primary scale-110'
-                          : idx < MIN_PIN_LENGTH
+                          : idx < minRequiredLength
                           ? 'border-2 border-outline-variant bg-transparent'
                           : 'bg-surface-container-highest'
                       }`}
@@ -279,7 +289,7 @@ export function PinLockOverlay({
               <button
                 type="button"
                 onClick={() => void handleUnlock()}
-                disabled={isVerifying || pin.length < MIN_PIN_LENGTH}
+                disabled={isVerifying || pin.length < minRequiredLength}
                 className="w-full px-5 py-3.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container active:scale-[0.99] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isVerifying && !verifyingBiometric ? 'Verificando...' : 'Desbloquear'}
