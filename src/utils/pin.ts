@@ -1,3 +1,5 @@
+import { timingSafeEqual } from './crypto';
+
 const PBKDF2_ITERATIONS = 100_000;
 const SALT_BYTES = 16;
 const DERIVED_BITS = 256;
@@ -34,15 +36,6 @@ function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
     view[i / 2] = Number.parseInt(clean.slice(i, i + 2), 16);
   }
   return view;
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
 }
 
 async function derivePinHash(pin: string, saltBytes: Uint8Array<ArrayBuffer>): Promise<string> {

@@ -1,10 +1,19 @@
-import { ColorToken, MonthOption, Transaction } from '../types/bolso';
+import type { ColorToken, MonthOption, Transaction } from '../types/bolso';
 
-export const AVAILABLE_MONTHS: MonthOption[] = [
-  { key: '2026-12', label: 'Dezembro', shortLabel: 'dez', daysLeft: 6 },
-  { key: '2026-11', label: 'Novembro', shortLabel: 'nov', daysLeft: 0 },
-  { key: '2026-10', label: 'Outubro', shortLabel: 'out', daysLeft: 0 },
-];
+export const LONG_MONTHS = [
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+] as const;
 
 export const SHORT_MONTHS = [
   'jan',
@@ -21,25 +30,106 @@ export const SHORT_MONTHS = [
   'dez',
 ] as const;
 
-export const DEFAULT_MONTH_KEY = '2026-12';
 export const ALL_MONTHS_KEY = 'todos';
 export const DEFAULT_ACCOUNT_ID = 'conta-principal';
-export const REFERENCE_TODAY = '2026-12-25';
-export const REFERENCE_YESTERDAY = '2026-12-24';
+
+function toLocalIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getTodayIsoDate(ref: Date = new Date()): string {
+  return toLocalIsoDate(ref);
+}
+
+export function getYesterdayIsoDate(ref: Date = new Date()): string {
+  const yesterday = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() - 1);
+  return toLocalIsoDate(yesterday);
+}
+
+export function getCurrentMonthKey(ref: Date = new Date()): string {
+  const y = ref.getFullYear();
+  const m = String(ref.getMonth() + 1).padStart(2, '0');
+  return `${y}-${m}`;
+}
+
+export function getCurrentTimeHHMM(ref: Date = new Date()): string {
+  const h = String(ref.getHours()).padStart(2, '0');
+  const m = String(ref.getMinutes()).padStart(2, '0');
+  return `${h}:${m}`;
+}
+
+export function getDaysInMonth(year: number, month: number): number {
+  return new Date(year, month, 0).getDate();
+}
+
+export function buildDateInMonth(monthKey: string, day: number): string {
+  const safeMonth = isValidMonthKey(monthKey) ? monthKey : getCurrentMonthKey();
+  const [yearStr, monthStr] = safeMonth.split('-');
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const maxDay = getDaysInMonth(year, month);
+  const clampedDay = Math.min(Math.max(1, Math.trunc(day)), maxDay);
+  return `${safeMonth}-${String(clampedDay).padStart(2, '0')}`;
+}
+
+export function isValidMonthKey(monthKey: string): boolean {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey);
+}
+
+export function buildMonthOption(monthKey: string, ref: Date = new Date()): MonthOption {
+  const currentKey = getCurrentMonthKey(ref);
+  const currentYear = ref.getFullYear();
+  const safeKey = isValidMonthKey(monthKey) ? monthKey : currentKey;
+  const [yearStr, monthStr] = safeKey.split('-');
+  const year = Number(yearStr);
+  const monthIdx = Number(monthStr) - 1;
+  const baseName = LONG_MONTHS[monthIdx] ?? LONG_MONTHS[0];
+  const label = year !== currentYear ? `${baseName} ${year}` : baseName;
+  const shortLabel = SHORT_MONTHS[monthIdx] ?? SHORT_MONTHS[0];
+  const daysLeft =
+    safeKey === currentKey
+      ? Math.max(0, new Date(year, monthIdx + 1, 0).getDate() - ref.getDate())
+      : 0;
+
+  return { key: safeKey, label, shortLabel, daysLeft };
+}
+
+export function getAvailableMonths(
+  transactions: Pick<Transaction, 'date'>[] = [],
+  ref: Date = new Date()
+): MonthOption[] {
+  const keys = new Set<string>();
+  let cursor = getCurrentMonthKey(ref);
+  for (let i = 0; i < 3; i += 1) {
+    keys.add(cursor);
+    cursor = getPreviousMonthKey(cursor);
+  }
+  for (const tx of transactions) {
+    const key = tx.date.slice(0, 7);
+    if (isValidMonthKey(key)) keys.add(key);
+  }
+  return Array.from(keys)
+    .sort((a, b) => b.localeCompare(a))
+    .map((key) => buildMonthOption(key, ref));
+}
 
 export function isAllMonths(monthKey: string): boolean {
   return monthKey === ALL_MONTHS_KEY;
 }
 
 export function resolveConcreteMonthKey(monthKey: string): string {
-  return isAllMonths(monthKey) || !/^\d{4}-\d{2}$/.test(monthKey)
-    ? DEFAULT_MONTH_KEY
+  return isAllMonths(monthKey) || !isValidMonthKey(monthKey)
+    ? getCurrentMonthKey()
     : monthKey;
 }
 
-export function getMonthOptionLabel(monthKey: string): string {
+export function getMonthOptionLabel(monthKey: string, availableMonths?: MonthOption[]): string {
   if (isAllMonths(monthKey)) return 'Todos';
-  return AVAILABLE_MONTHS.find((m) => m.key === monthKey)?.label ?? AVAILABLE_MONTHS[0].label;
+  const match = availableMonths?.find((m) => m.key === monthKey);
+  return match ? match.label : buildMonthOption(monthKey).label;
 }
 
 export function resolveFallbackAccountId(accounts: { id: string }[]): string {
@@ -116,20 +206,24 @@ export function getFirstName(name: string): string {
 }
 
 export function formatDayHeading(isoDate: string): string {
-  if (isoDate === REFERENCE_TODAY) return 'Hoje, 25 dez';
-  if (isoDate === REFERENCE_YESTERDAY) return 'Ontem, 24 dez';
   const [y, m, d] = isoDate.split('-').map(Number);
   if (!y || !m || !d) return isoDate;
-  const suffix = y !== 2026 ? ` ${y}` : '';
-  return `${String(d).padStart(2, '0')} ${SHORT_MONTHS[m - 1] ?? ''}${suffix}`;
+  const shortDayMonth = `${String(d).padStart(2, '0')} ${SHORT_MONTHS[m - 1] ?? ''}`;
+  if (isoDate === getTodayIsoDate()) return `Hoje, ${shortDayMonth}`;
+  if (isoDate === getYesterdayIsoDate()) return `Ontem, ${shortDayMonth}`;
+  const currentYear = new Date().getFullYear();
+  const suffix = y !== currentYear ? ` ${y}` : '';
+  return `${shortDayMonth}${suffix}`;
 }
 
 export function formatShortDate(isoDate: string): string {
-  if (isoDate === REFERENCE_TODAY) return 'Hoje';
-  if (isoDate === REFERENCE_YESTERDAY) return 'Ontem';
-  const [, m, d] = isoDate.split('-').map(Number);
-  if (!m || !d) return isoDate;
-  return `${String(d).padStart(2, '0')} ${SHORT_MONTHS[m - 1] ?? ''}`;
+  if (isoDate === getTodayIsoDate()) return 'Hoje';
+  if (isoDate === getYesterdayIsoDate()) return 'Ontem';
+  const [y, m, d] = isoDate.split('-').map(Number);
+  if (!y || !m || !d) return isoDate;
+  const currentYear = new Date().getFullYear();
+  const suffix = y !== currentYear ? ` ${y}` : '';
+  return `${String(d).padStart(2, '0')} ${SHORT_MONTHS[m - 1] ?? ''}${suffix}`;
 }
 
 export function getPreviousMonthKey(monthKey: string): string {
@@ -158,7 +252,7 @@ export function formatDayWithMonthShort(day: number, monthKey: string): string {
   return `${String(day).padStart(2, '0')} ${monthLabel}`;
 }
 
-export function daysDiffFromToday(isoDate: string, refIsoDate: string = REFERENCE_TODAY): number {
+export function daysDiffFromToday(isoDate: string, refIsoDate: string = getTodayIsoDate()): number {
   const ref = new Date(`${refIsoDate}T12:00:00`).getTime();
   const target = new Date(`${isoDate}T12:00:00`).getTime();
   if (!Number.isFinite(ref) || !Number.isFinite(target)) return Number.POSITIVE_INFINITY;
@@ -221,34 +315,4 @@ export function getColorTokenClasses(token: ColorToken): {
 export function maskValue(formatted: string, hidden: boolean, compact = false): string {
   if (!hidden) return formatted;
   return compact ? '••••' : '••••••';
-}
-
-export function exportTransactionsCSV(transactions: Transaction[], getCategoryName: (id: string) => string): void {
-  if (transactions.length === 0) return;
-  const header = ['Data', 'Hora', 'Tipo', 'Descrição', 'Categoria', 'Meio', 'Valor (BRL)'];
-  const rows = transactions.map((tx) => {
-    const tipoLabel = tx.isInvoicePayment ? 'pagamento_fatura' : tx.type;
-    const categoryLabel = tx.type === 'transferencia' ? 'Transferência' : getCategoryName(tx.categoryId);
-    const amountLabel =
-      tx.type === 'despesa' ? `-${tx.amount.toFixed(2)}` : tx.amount.toFixed(2);
-    return [
-      tx.date,
-      tx.time,
-      tipoLabel,
-      `"${tx.description.replace(/"/g, '""')}"`,
-      `"${categoryLabel.replace(/"/g, '""')}"`,
-      `"${tx.paymentMethodLabel.replace(/"/g, '""')}"`,
-      amountLabel,
-    ];
-  });
-  const csv = '\uFEFF' + [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.setAttribute('download', 'bolso-extrato.csv');
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }

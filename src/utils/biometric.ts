@@ -1,3 +1,5 @@
+import { timingSafeEqual } from './crypto';
+
 const CHALLENGE_BYTES = 32;
 const USER_HANDLE_BYTES = 16;
 const CREDENTIAL_TIMEOUT_MS = 60_000;
@@ -35,15 +37,6 @@ function base64UrlToBytes(input: string): Uint8Array<ArrayBuffer> {
     bytes[i] = binary.charCodeAt(i);
   }
   return bytes;
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i += 1) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
 }
 
 export async function isPlatformBiometricAvailable(): Promise<boolean> {

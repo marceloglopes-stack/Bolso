@@ -5,7 +5,7 @@ import { Modal } from '../components/Modal';
 import { ProgressBar } from '../components/ProgressBar';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { TransactionRow } from '../components/TransactionRow';
-import type { Account, Category, CreditCard, Transaction } from '../types/bolso';
+import type { Account, Category, CreditCard, MonthOption, Transaction } from '../types/bolso';
 import { computeCardInvoiceStats } from '../utils/finance';
 import {
   formatBRL,
@@ -18,6 +18,7 @@ import {
 
 interface CardsScreenProps {
   selectedMonth: string;
+  availableMonths: MonthOption[];
   onSelectMonth: (monthKey: string) => void;
   hideBalances: boolean;
   onToggleHideBalances: () => void;
@@ -36,6 +37,7 @@ interface CardsScreenProps {
 
 export function CardsScreen({
   selectedMonth,
+  availableMonths,
   onSelectMonth,
   hideBalances,
   onToggleHideBalances,
@@ -97,6 +99,7 @@ export function CardsScreen({
         eyebrow="Crédito"
         title="Cartões"
         selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
         onSelectMonth={onSelectMonth}
         hideBalances={hideBalances}
         onToggleHideBalances={onToggleHideBalances}

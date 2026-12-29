@@ -13,24 +13,32 @@ import { PeriodToggle } from '../components/PeriodToggle';
 import { ProgressBar } from '../components/ProgressBar';
 import { ScreenHeader } from '../components/ScreenHeader';
 import { TransactionRow } from '../components/TransactionRow';
-import type { Category, ScreenId, Transaction, TransactionType, UserProfile } from '../types/bolso';
+import type {
+  Category,
+  MonthOption,
+  ScreenId,
+  Transaction,
+  TransactionType,
+  UserProfile,
+} from '../types/bolso';
 import {
-  AVAILABLE_MONTHS,
+  buildMonthOption,
   daysDiffFromToday,
-  DEFAULT_MONTH_KEY,
   formatBRL,
   formatShortDate,
   getColorTokenClasses,
+  getCurrentMonthKey,
   getFirstName,
+  getTodayIsoDate,
+  getYesterdayIsoDate,
   isAllMonths,
   maskValue,
-  REFERENCE_TODAY,
-  REFERENCE_YESTERDAY,
 } from '../utils/format';
 
 interface DashboardScreenProps {
   user: UserProfile;
   selectedMonth: string;
+  availableMonths: MonthOption[];
   onSelectMonth: (monthKey: string) => void;
   hideBalances: boolean;
   onToggleHideBalances: () => void;
@@ -51,6 +59,7 @@ interface DashboardScreenProps {
 export function DashboardScreen({
   user,
   selectedMonth,
+  availableMonths,
   onSelectMonth,
   hideBalances,
   onToggleHideBalances,
@@ -70,8 +79,13 @@ export function DashboardScreen({
   const [period, setPeriod] = useState<'semana' | 'mes'>('mes');
   const [selectedCatCard, setSelectedCatCard] = useState<string>('moradia');
 
+  const todayIso = getTodayIsoDate();
+  const yesterdayIso = getYesterdayIsoDate();
+  const currentMonthKey = getCurrentMonthKey();
+
   const isAll = isAllMonths(selectedMonth);
-  const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
+  const monthObj =
+    availableMonths.find((m) => m.key === selectedMonth) ?? buildMonthOption(selectedMonth);
   const limit = user.monthlyGlobalLimit;
   const rawLimitPct = limit > 0 ? Math.round((monthExpenses / limit) * 100) : 0;
   const remaining = limit - monthExpenses;
@@ -82,14 +96,14 @@ export function DashboardScreen({
     const monthExpensesOnly = monthTransactions.filter(
       (t) => t.type === 'despesa' && !t.isInvoicePayment
     );
-    const isDefaultMonth = selectedMonth === DEFAULT_MONTH_KEY;
-    const weekAnchor = isDefaultMonth
-      ? REFERENCE_TODAY
+    const isCurrentMonth = selectedMonth === currentMonthKey;
+    const weekAnchor = isCurrentMonth
+      ? todayIso
       : monthExpensesOnly.reduce((max, t) => (t.date > max ? t.date : max), '');
 
     const baseTx =
       period === 'semana'
-        ? (isDefaultMonth ? allTransactions : monthExpensesOnly).filter((t) => {
+        ? (isCurrentMonth ? allTransactions : monthExpensesOnly).filter((t) => {
             if (t.type !== 'despesa' || t.isInvoicePayment || !weekAnchor) return false;
             const diff = daysDiffFromToday(t.date, weekAnchor);
             return diff >= 0 && diff <= 7;
@@ -153,7 +167,7 @@ export function DashboardScreen({
     }
 
     return groups;
-  }, [period, selectedMonth, allTransactions, monthTransactions, categories]);
+  }, [period, selectedMonth, currentMonthKey, todayIso, allTransactions, monthTransactions, categories]);
 
   const recentTransactions = useMemo(
     () =>
@@ -171,6 +185,7 @@ export function DashboardScreen({
         eyebrow={`Bom dia, ${getFirstName(user.name)}`}
         title="Seu painel"
         selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
         onSelectMonth={onSelectMonth}
         hideBalances={hideBalances}
         onToggleHideBalances={onToggleHideBalances}
@@ -390,7 +405,7 @@ export function DashboardScreen({
               <ul className="divide-y divide-surface-container">
                 {recentTransactions.map((tx) => {
                   const cat = getCategory(tx.categoryId);
-                  const subtitle = `${tx.type === 'transferencia' ? 'Transferência' : cat?.name ?? 'Outros'} · ${formatShortDate(tx.date)}${tx.date === REFERENCE_TODAY || tx.date === REFERENCE_YESTERDAY ? `, ${tx.time}` : ''}`;
+                  const subtitle = `${tx.type === 'transferencia' ? 'Transferência' : cat?.name ?? 'Outros'} · ${formatShortDate(tx.date)}${tx.date === todayIso || tx.date === yesterdayIso ? `, ${tx.time}` : ''}`;
                   return (
                     <TransactionRow
                       key={tx.id}

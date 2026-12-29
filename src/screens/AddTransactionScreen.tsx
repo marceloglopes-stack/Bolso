@@ -14,13 +14,13 @@ import {
 import type { Account, Category, CreditCard, Transaction, TransactionType } from '../types/bolso';
 import {
   formatBRLInput,
+  getCurrentTimeHHMM,
+  getTodayIsoDate,
+  getYesterdayIsoDate,
   parseSourceKey,
-  REFERENCE_TODAY,
-  REFERENCE_YESTERDAY,
   resolveFallbackAccountId,
   validatePositiveAmount,
 } from '../utils/format';
-import { getLocalTodayIsoDate } from '../utils/dueAlerts';
 
 interface AddTransactionScreenProps {
   initialType: TransactionType;
@@ -55,13 +55,15 @@ export function AddTransactionScreen({
   const [categoryId, setCategoryId] = useState<string>(
     editingTransaction?.categoryId ?? defaultCatForType(initialType)
   );
+  const [todayIso] = useState(() => getTodayIsoDate());
+  const [yesterdayIso] = useState(() => getYesterdayIsoDate());
   const [dateMode, setDateMode] = useState<TransactionDateMode>(() => {
     if (!editingTransaction) return 'hoje';
-    if (editingTransaction.date === REFERENCE_TODAY) return 'hoje';
-    if (editingTransaction.date === REFERENCE_YESTERDAY) return 'ontem';
+    if (editingTransaction.date === todayIso) return 'hoje';
+    if (editingTransaction.date === yesterdayIso) return 'ontem';
     return 'outro';
   });
-  const [customDate, setCustomDate] = useState(editingTransaction?.date ?? REFERENCE_TODAY);
+  const [customDate, setCustomDate] = useState(editingTransaction?.date ?? todayIso);
 
   const [selectedSource, setSelectedSource] = useState<string>(() => {
     if (editingTransaction) {
@@ -74,9 +76,7 @@ export function AddTransactionScreen({
   );
   const [recurring, setRecurring] = useState(editingTransaction?.recurring ?? false);
   const [hasDueDate, setHasDueDate] = useState(Boolean(editingTransaction?.dueDate));
-  const [dueDate, setDueDate] = useState(
-    editingTransaction?.dueDate ?? getLocalTodayIsoDate()
-  );
+  const [dueDate, setDueDate] = useState(editingTransaction?.dueDate ?? todayIso);
   const [isPaid, setIsPaid] = useState(editingTransaction?.isPaid ?? false);
   const [error, setError] = useState<string | null>(null);
 
@@ -170,10 +170,10 @@ export function AddTransactionScreen({
 
     const finalDate =
       dateMode === 'hoje'
-        ? REFERENCE_TODAY
+        ? getTodayIsoDate()
         : dateMode === 'ontem'
-        ? REFERENCE_YESTERDAY
-        : customDate || REFERENCE_TODAY;
+        ? getYesterdayIsoDate()
+        : customDate || getTodayIsoDate();
 
     const methodLabel =
       type === 'transferencia'
@@ -201,7 +201,7 @@ export function AddTransactionScreen({
         description: finalDesc,
         categoryId: validCategoryId,
         date: finalDate,
-        time: editingTransaction?.time ?? '12:00',
+        time: editingTransaction?.time ?? getCurrentTimeHHMM(),
         accountId: sourceId,
         accountKind: kind,
         destinationAccountId: type === 'transferencia' ? destinationAccountId : undefined,

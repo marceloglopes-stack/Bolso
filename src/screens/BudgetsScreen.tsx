@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { CurrencyValueModal } from '../components/CurrencyValueModal';
 import { CategoryIcon } from '../components/Icons';
-import { Modal } from '../components/Modal';
 import { PeriodToggle } from '../components/PeriodToggle';
 import { ProgressBar } from '../components/ProgressBar';
 import { ScreenHeader } from '../components/ScreenHeader';
-import type { Budget, Category, Goal, Transaction, UserProfile } from '../types/bolso';
+import type { Budget, Category, Goal, MonthOption, Transaction, UserProfile } from '../types/bolso';
 import {
-  AVAILABLE_MONTHS,
+  buildMonthOption,
   formatBRL,
   formatBRLInput,
   isAllMonths,
@@ -18,6 +18,7 @@ import {
 interface BudgetsScreenProps {
   user: UserProfile;
   selectedMonth: string;
+  availableMonths: MonthOption[];
   onSelectMonth: (monthKey: string) => void;
   hideBalances: boolean;
   onToggleHideBalances: () => void;
@@ -39,6 +40,7 @@ interface BudgetsScreenProps {
 export function BudgetsScreen({
   user,
   selectedMonth,
+  availableMonths,
   onSelectMonth,
   hideBalances,
   onToggleHideBalances,
@@ -65,7 +67,8 @@ export function BudgetsScreen({
   const [limitError, setLimitError] = useState<string | null>(null);
 
   const isAll = isAllMonths(selectedMonth);
-  const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
+  const monthObj =
+    availableMonths.find((m) => m.key === selectedMonth) ?? buildMonthOption(selectedMonth);
   const limit = user.monthlyGlobalLimit;
   const remaining = Math.max(0, limit - monthExpenses);
   const over = monthExpenses > limit;
@@ -115,6 +118,7 @@ export function BudgetsScreen({
         eyebrow="Planejamento"
         title="Orçamentos"
         selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
         onSelectMonth={onSelectMonth}
         hideBalances={hideBalances}
         onToggleHideBalances={onToggleHideBalances}
@@ -432,76 +436,41 @@ export function BudgetsScreen({
         </section>
       </div>
 
-      <Modal
+      <CurrencyValueModal
         open={depositGoalTarget !== null}
         title={depositGoalTarget ? `Aportar em ${depositGoalTarget.name}` : 'Novo aporte'}
+        fieldLabel="Valor do aporte"
+        submitLabel="Confirmar aporte"
+        value={depositRaw}
+        error={depositError}
+        onChange={(next) => {
+          setDepositRaw(next);
+          if (depositError) setDepositError(null);
+        }}
         onClose={() => {
           setDepositError(null);
           setDepositGoalTarget(null);
         }}
-      >
-        <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-on-surface-variant">Valor do aporte</span>
-            <div className="flex items-baseline gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
-              <span className="font-headline text-lg text-on-surface-variant">R$</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={depositRaw}
-                onChange={(e) => {
-                  setDepositRaw(e.target.value);
-                  if (depositError) setDepositError(null);
-                }}
-                className="w-full bg-transparent border-0 p-0 font-display text-2xl font-bold text-on-surface tabular-nums focus:outline-none"
-              />
-            </div>
-            {depositError && <p className="text-xs font-medium text-error">{depositError}</p>}
-          </label>
-          <button
-            type="button"
-            onClick={handleConfirmDeposit}
-            className="w-full py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
-          >
-            Confirmar aporte
-          </button>
-        </div>
-      </Modal>
-      <Modal
+        onSubmit={handleConfirmDeposit}
+      />
+
+      <CurrencyValueModal
         open={editLimitOpen}
         title="Editar limite mensal"
+        fieldLabel="Teto mensal geral"
+        submitLabel="Salvar limite"
+        value={limitRaw}
+        error={limitError}
+        onChange={(next) => {
+          setLimitRaw(next);
+          if (limitError) setLimitError(null);
+        }}
         onClose={() => {
           setLimitError(null);
           setEditLimitOpen(false);
         }}
-      >
-        <div className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-xs font-semibold text-on-surface-variant">Teto mensal geral</span>
-            <div className="flex items-baseline gap-2 rounded-xl border border-outline-variant bg-surface px-4 py-3 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary">
-              <span className="font-headline text-lg text-on-surface-variant">R$</span>
-              <input
-                type="text"
-                inputMode="decimal"
-                value={limitRaw}
-                onChange={(e) => {
-                  setLimitRaw(e.target.value);
-                  if (limitError) setLimitError(null);
-                }}
-                className="w-full bg-transparent border-0 p-0 font-display text-2xl font-bold text-on-surface tabular-nums focus:outline-none"
-              />
-            </div>
-            {limitError && <p className="text-xs font-medium text-error">{limitError}</p>}
-          </label>
-          <button
-            type="button"
-            onClick={handleConfirmLimit}
-            className="w-full py-3 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors cursor-pointer"
-          >
-            Salvar limite
-          </button>
-        </div>
-      </Modal>
+        onSubmit={handleConfirmLimit}
+      />
     </div>
   );
 }

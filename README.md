@@ -1,6 +1,11 @@
 # Bolso — Controle Financeiro Pessoal
 
-Aplicação web estática (React + TypeScript + Vite + Tailwind CSS) com persistência local no navegador (`localStorage`). Não requer servidor nem chaves de API para funcionar.
+Aplicação web estática (React + TypeScript + Vite + Tailwind CSS) e PWA offline-first com persistência local no navegador (`localStorage`). Não requer servidor, login nem chaves de API para funcionar.
+
+## Documentação
+
+- [Documentação funcional e técnica completa (`docs/DOCUMENTACAO.md`)](./docs/DOCUMENTACAO.md) — visão geral, telas, regras de negócio, arquitetura, modelo de dados, segurança (PIN/biometria), notificações, PWA e tokens de tema.
+- [Padrões e checklist de engenharia (`SKILL.md`)](./SKILL.md) — boas práticas e recomendações de refatoração consolidadas no projeto.
 
 ## Publicação no GitHub Pages
 

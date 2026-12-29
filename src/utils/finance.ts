@@ -1,5 +1,10 @@
 import type { Account, Category, CreditCard, Transaction } from '../types/bolso';
-import { daysDiffFromToday, DEFAULT_MONTH_KEY, isAllMonths, REFERENCE_TODAY } from './format';
+import {
+  daysDiffFromToday,
+  getCurrentMonthKey,
+  getTodayIsoDate,
+  isAllMonths,
+} from './format';
 
 export type StatementPeriodFilter = '7d' | 'mes' | 'anterior' | '90d' | 'todos';
 
@@ -33,7 +38,6 @@ export function computeIncludedInitialSum(accounts: Account[]): number {
 
 /**
  * Computes account balance from its initial balance plus transactions in the selected month.
- * Keeps seed monthly demo totals aligned (December 2026: R$ 2.840,50).
  */
 export function computeAccountBalance(
   accountId: string,
@@ -70,7 +74,8 @@ export function computeCardInvoiceStats(
       .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
 
     const itemsSum = items.reduce((sum, tx) => sum + tx.amount, 0);
-    const extraBase = card.paidInvoiceMonths.includes(DEFAULT_MONTH_KEY)
+    const currentMonthKey = getCurrentMonthKey();
+    const extraBase = card.paidInvoiceMonths.includes(currentMonthKey)
       ? 0
       : card.previousBalance;
     const invoiceTotal = itemsSum + extraBase;
@@ -91,7 +96,7 @@ export function computeCardInvoiceStats(
 
   const itemsSum = items.reduce((sum, tx) => sum + tx.amount, 0);
   const isPaid = card.paidInvoiceMonths.includes(selectedMonth);
-  const extraBase = selectedMonth === DEFAULT_MONTH_KEY ? card.previousBalance : 0;
+  const extraBase = selectedMonth === getCurrentMonthKey() ? card.previousBalance : 0;
   return {
     invoiceTotal: isPaid ? 0 : itemsSum + extraBase,
     isPaid,
@@ -115,11 +120,12 @@ export function resolveValidCategoryFilter(
 }
 
 export function getStatementReferenceDate(transactions: Transaction[]): string {
+  const todayIso = getTodayIsoDate();
   const latest = transactions.reduce(
     (max, tx) => (tx.date > max ? tx.date : max),
-    REFERENCE_TODAY
+    todayIso
   );
-  return latest > REFERENCE_TODAY ? latest : REFERENCE_TODAY;
+  return latest > todayIso ? latest : todayIso;
 }
 
 export function filterStatementTransactions(params: {

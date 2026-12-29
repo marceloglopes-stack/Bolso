@@ -77,3 +77,11 @@ export function markDailyDigestSent(signature: string): void {
     // Ignore storage quota / privacy mode failures
   }
 }
+
+export function clearDailyDigest(): void {
+  try {
+    window.localStorage.removeItem(PUSH_DIGEST_STORAGE_KEY);
+  } catch {
+    // Ignore storage access failures
+  }
+}

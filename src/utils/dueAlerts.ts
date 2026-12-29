@@ -1,6 +1,13 @@
 import type { CreditCard, Transaction } from '../types/bolso';
 import { computeCardInvoiceStats } from './finance';
-import { DEFAULT_MONTH_KEY, formatBRL, formatShortDate, getNextMonthKey } from './format';
+import {
+  buildDateInMonth,
+  daysDiffFromToday,
+  formatBRL,
+  formatShortDate,
+  getNextMonthKey,
+  getTodayIsoDate,
+} from './format';
 
 export const REMINDER_DAY_OPTIONS = [1, 2, 3, 5, 7] as const;
 
@@ -19,33 +26,16 @@ export interface DueAlert {
   transactionId?: string;
 }
 
-export function getLocalTodayIsoDate(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function getDaysInMonth(year: number, month: number): number {
-  return new Date(year, month, 0).getDate();
-}
-
 export function getCardInvoiceDueDate(card: CreditCard, monthKey: string): string {
   const dueMonthKey = card.dueDay < card.closingDay ? getNextMonthKey(monthKey) : monthKey;
-  const [yearStr, monthStr] = dueMonthKey.split('-');
-  const year = Number(yearStr);
-  const month = Number(monthStr);
-  if (!year || !month) return `${dueMonthKey}-${String(card.dueDay).padStart(2, '0')}`;
-  const clampedDay = Math.min(Math.max(1, card.dueDay), getDaysInMonth(year, month));
-  return `${dueMonthKey}-${String(clampedDay).padStart(2, '0')}`;
+  return buildDateInMonth(dueMonthKey, card.dueDay);
 }
 
-export function daysUntilDate(targetIsoDate: string, todayIsoDate: string = getLocalTodayIsoDate()): number {
-  const today = new Date(`${todayIsoDate}T12:00:00`).getTime();
-  const target = new Date(`${targetIsoDate}T12:00:00`).getTime();
-  if (!Number.isFinite(today) || !Number.isFinite(target)) return Number.POSITIVE_INFINITY;
-  return Math.round((target - today) / (1000 * 60 * 60 * 24));
+export function daysUntilDate(
+  targetIsoDate: string,
+  todayIsoDate: string = getTodayIsoDate()
+): number {
+  return daysDiffFromToday(todayIsoDate, targetIsoDate);
 }
 
 function classifyStatus(daysUntil: number): DueAlertStatus {
@@ -73,12 +63,12 @@ export function computeDueAlerts(params: {
   reminderDaysBefore: number;
   todayIso?: string;
 }): DueAlert[] {
-  const { cards, transactions, reminderDaysBefore, todayIso = getLocalTodayIsoDate() } = params;
+  const { cards, transactions, reminderDaysBefore, todayIso = getTodayIsoDate() } = params;
   const alerts: DueAlert[] = [];
 
-  // Candidate invoice months: current real month, default demo month, and months present in card tx
+  // Candidate invoice months: current real month and months present in card tx
   const currentMonthKey = todayIso.slice(0, 7);
-  const candidateMonths = new Set<string>([currentMonthKey, DEFAULT_MONTH_KEY]);
+  const candidateMonths = new Set<string>([currentMonthKey]);
   for (const tx of transactions) {
     if (tx.accountKind === 'card') {
       candidateMonths.add(tx.paidInvoiceMonth ?? tx.date.slice(0, 7));

@@ -1,26 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bell, Calendar, ChevronDown, Eye, EyeOff, Settings } from 'lucide-react';
-import {
-  ALL_MONTHS_KEY,
-  AVAILABLE_MONTHS,
-  getMonthOptionLabel,
-  isAllMonths,
-} from '../utils/format';
+import type { MonthOption } from '../types/bolso';
+import { ALL_MONTHS_KEY, getMonthOptionLabel, isAllMonths } from '../utils/format';
 
 interface MonthSelectorProps {
   selectedMonth: string;
+  availableMonths: MonthOption[];
   onSelectMonth: (monthKey: string) => void;
   align?: 'left' | 'right' | 'responsive';
 }
 
 export function MonthSelector({
   selectedMonth,
+  availableMonths,
   onSelectMonth,
   align = 'right',
 }: MonthSelectorProps) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const currentLabel = getMonthOptionLabel(selectedMonth);
+  const currentLabel = getMonthOptionLabel(selectedMonth, availableMonths);
   const allSelected = isAllMonths(selectedMonth);
 
   useEffect(() => {
@@ -60,7 +58,7 @@ export function MonthSelector({
         <div
           role="listbox"
           aria-label="Períodos disponíveis"
-          className={`absolute ${menuAlignClass} mt-2 w-40 rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container p-1.5 z-40`}
+          className={`absolute ${menuAlignClass} mt-2 w-44 max-h-72 overflow-y-auto rounded-xl bg-surface-container-lowest shadow-lg border border-surface-container p-1.5 z-40`}
         >
           <div className="border-b border-surface-container mb-1 pb-1">
             <button
@@ -80,7 +78,7 @@ export function MonthSelector({
               Todos
             </button>
           </div>
-          {AVAILABLE_MONTHS.map((m) => {
+          {availableMonths.map((m) => {
             const active = m.key === selectedMonth;
             return (
               <button
@@ -171,36 +169,6 @@ export function HeaderActionButtons({
           <Settings className="w-5 h-5" aria-hidden="true" />
         </button>
       )}
-    </div>
-  );
-}
-
-interface MonthAndPrivacyControlsProps extends HeaderActionButtonsProps {
-  selectedMonth: string;
-  onSelectMonth: (monthKey: string) => void;
-}
-
-export function MonthAndPrivacyControls({
-  selectedMonth,
-  onSelectMonth,
-  hideBalances,
-  onToggleHideBalances,
-  onOpenSettings,
-  showSettingsOnMobile = false,
-  alertCount = 0,
-  onOpenAlerts,
-}: MonthAndPrivacyControlsProps) {
-  return (
-    <div className="flex items-center gap-2 shrink-0">
-      <MonthSelector selectedMonth={selectedMonth} onSelectMonth={onSelectMonth} />
-      <HeaderActionButtons
-        hideBalances={hideBalances}
-        onToggleHideBalances={onToggleHideBalances}
-        onOpenSettings={onOpenSettings}
-        showSettingsOnMobile={showSettingsOnMobile}
-        alertCount={alertCount}
-        onOpenAlerts={onOpenAlerts}
-      />
     </div>
   );
 }

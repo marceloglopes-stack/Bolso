@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   Bell,
   BellRing,
@@ -15,29 +15,22 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ReminderDaysModal } from '../components/DueAlertsModal';
-import { Switch } from '../components/Modal';
-import { PinActionModal, type PinModalMode } from '../components/PinModals';
-import { PWAInstallSettingsRow } from '../components/PWAInstallControl';
 import {
   AccountsManagerModal,
   CategoriesManagerModal,
+} from '../components/EntityManagerModals';
+import { Switch } from '../components/Modal';
+import { PinActionModal, type PinModalMode } from '../components/PinModals';
+import {
   ClosingDayModal,
   ConfirmClearDataModal,
   ConfirmResetModal,
   EditProfileModal,
-} from '../components/SettingsModals';
+} from '../components/ProfileAndPreferencesModals';
+import { PWAInstallSettingsRow } from '../components/PWAInstallControl';
+import { useSecurityAndPushPreferences } from '../hooks/useSecurityAndPushPreferences';
 import type { Account, Category, CreditCard, ScreenId, UserProfile } from '../types/bolso';
-import {
-  enrollBiometricCredential,
-  hasBiometricConfigured,
-  isPlatformBiometricAvailable,
-} from '../utils/biometric';
-import {
-  getNotificationPermission,
-  requestNotificationPermission,
-  showLocalPushNotification,
-  type NotificationPermissionState,
-} from '../utils/notifications';
+import { hasBiometricConfigured } from '../utils/biometric';
 import { hasPinConfigured } from '../utils/pin';
 
 interface SettingsScreenProps {
@@ -86,100 +79,25 @@ export function SettingsScreen({
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [resetConfirmOpen, setResetConfirmOpen] = useState(false);
   const [pinModalMode, setPinModalMode] = useState<PinModalMode>(null);
-  const [biometricAvailable, setBiometricAvailable] = useState(false);
-  const [biometricBusy, setBiometricBusy] = useState(false);
-  const [biometricError, setBiometricError] = useState<string | null>(null);
   const [reminderDaysOpen, setReminderDaysOpen] = useState(false);
-  const [pushPermission, setPushPermission] = useState<NotificationPermissionState>(() =>
-    getNotificationPermission()
-  );
-  const [pushBusy, setPushBusy] = useState(false);
-  const [pushMessage, setPushMessage] = useState<string | null>(null);
 
   const pinConfigured = hasPinConfigured(user);
   const biometricConfigured = hasBiometricConfigured(user);
-  const pushActive = user.pushNotificationsEnabled && pushPermission === 'granted';
   const customCategoriesCount = categories.filter((c) => !c.isDefault).length;
 
-  useEffect(() => {
-    let active = true;
-    void isPlatformBiometricAvailable().then((available) => {
-      if (active) setBiometricAvailable(available);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const handleToggleBiometric = async (next: boolean) => {
-    if (biometricBusy) return;
-    setBiometricError(null);
-
-    if (!next) {
-      onUpdateUser({ biometricEnabled: false, biometricCredentialId: undefined });
-      return;
-    }
-
-    if (!pinConfigured) {
-      setBiometricError('Ative o bloqueio por PIN antes de usar biometria.');
-      return;
-    }
-
-    setBiometricBusy(true);
-    try {
-      const result = await enrollBiometricCredential(user.name);
-      if (result.ok) {
-        onUpdateUser({ biometricEnabled: true, biometricCredentialId: result.credentialId });
-      } else {
-        setBiometricError(result.message);
-      }
-    } finally {
-      setBiometricBusy(false);
-    }
-  };
-
-  const handleTogglePush = async (next: boolean) => {
-    if (pushBusy) return;
-    setPushMessage(null);
-
-    if (!next) {
-      onUpdateUser({ pushNotificationsEnabled: false });
-      return;
-    }
-
-    setPushBusy(true);
-    try {
-      const permission = await requestNotificationPermission();
-      setPushPermission(permission);
-      if (permission === 'granted') {
-        onUpdateUser({ pushNotificationsEnabled: true });
-        await showLocalPushNotification({
-          title: 'Bolso · Notificações ativadas',
-          body: 'Você receberá avisos locais de vencimentos e atrasos ao abrir o app.',
-          tag: 'bolso-push-enabled',
-        });
-      } else if (permission === 'denied') {
-        onUpdateUser({ pushNotificationsEnabled: false });
-        setPushMessage('Permissão bloqueada. Libere nas configurações do navegador.');
-      } else if (permission === 'unsupported') {
-        setPushMessage('Notificações indisponíveis neste navegador.');
-      }
-    } finally {
-      setPushBusy(false);
-    }
-  };
-
-  const handleTestPush = async () => {
-    setPushMessage(null);
-    const sent = await showLocalPushNotification({
-      title: 'Bolso · Teste de alerta',
-      body: 'As notificações locais de vencimento estão funcionando neste dispositivo.',
-      tag: 'bolso-push-test',
-    });
-    if (!sent) {
-      setPushMessage('Não foi possível exibir a notificação de teste.');
-    }
-  };
+  const {
+    biometricAvailable,
+    biometricBusy,
+    biometricError,
+    clearBiometricError,
+    handleToggleBiometric,
+    pushPermission,
+    pushBusy,
+    pushMessage,
+    pushActive,
+    handleTogglePush,
+    handleTestPush,
+  } = useSecurityAndPushPreferences({ user, pinConfigured, onUpdateUser });
 
   return (
     <main className="px-5 lg:px-8 pb-14 flex flex-col gap-6">
@@ -606,7 +524,7 @@ export function SettingsScreen({
           onUpdateUser({ pinLockEnabled: true, pinHash, pinSalt, pinLength })
         }
         onDisablePin={() => {
-          setBiometricError(null);
+          clearBiometricError();
           onUpdateUser({
             pinLockEnabled: false,
             pinHash: undefined,

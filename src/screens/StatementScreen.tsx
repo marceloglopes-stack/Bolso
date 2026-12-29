@@ -13,7 +13,7 @@ import {
   StatementFilterModal,
 } from '../components/StatementFilterModal';
 import { TransactionRow } from '../components/TransactionRow';
-import type { Category, Transaction } from '../types/bolso';
+import type { Category, MonthOption, Transaction } from '../types/bolso';
 import {
   computeMonthlyTotals,
   filterStatementTransactions,
@@ -22,9 +22,9 @@ import {
   resolveValidCategoryFilter,
   type StatementPeriodFilter,
 } from '../utils/finance';
+import { exportTransactionsCSV } from '../utils/exportCsv';
 import {
-  AVAILABLE_MONTHS,
-  exportTransactionsCSV,
+  buildMonthOption,
   formatBRL,
   formatDayHeading,
   getPreviousMonthKey,
@@ -34,6 +34,7 @@ import {
 
 interface StatementScreenProps {
   selectedMonth: string;
+  availableMonths: MonthOption[];
   onSelectMonth: (monthKey: string) => void;
   hideBalances: boolean;
   onToggleHideBalances: () => void;
@@ -47,6 +48,7 @@ interface StatementScreenProps {
 
 export function StatementScreen({
   selectedMonth,
+  availableMonths,
   onSelectMonth,
   hideBalances,
   onToggleHideBalances,
@@ -64,9 +66,11 @@ export function StatementScreen({
   const [draftCategory, setDraftCategory] = useState<string>('todas');
 
   const isAll = isAllMonths(selectedMonth);
-  const monthObj = AVAILABLE_MONTHS.find((m) => m.key === selectedMonth) ?? AVAILABLE_MONTHS[0];
+  const monthObj =
+    availableMonths.find((m) => m.key === selectedMonth) ?? buildMonthOption(selectedMonth);
   const prevMonthKey = getPreviousMonthKey(selectedMonth);
-  const prevMonthObj = AVAILABLE_MONTHS.find((m) => m.key === prevMonthKey);
+  const prevMonthObj =
+    availableMonths.find((m) => m.key === prevMonthKey) ?? buildMonthOption(prevMonthKey);
 
   const validCategoryFilter = useMemo(
     () => resolveValidCategoryFilter(initialCategoryFilter, categories),
@@ -182,6 +186,7 @@ export function StatementScreen({
         eyebrow="Movimentações"
         title="Extrato"
         selectedMonth={selectedMonth}
+        availableMonths={availableMonths}
         onSelectMonth={(m) => {
           onSelectMonth(m);
           setPeriodFilter('mes');

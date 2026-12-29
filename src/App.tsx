@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { DueAlertsModal } from './components/DueAlertsModal';
 import { Toast } from './components/Modal';
 import { PinLockOverlay } from './components/PinLockOverlay';
 import { OfflineIndicator } from './components/PWAInstallControl';
+import { useAppNavigation } from './hooks/useAppNavigation';
 import { useBolsoStore } from './hooks/useBolsoStore';
+import { useDueAlertsController } from './hooks/useDueAlertsController';
 import { AddAccountScreen } from './screens/AddAccountScreen';
 import { AddCardScreen } from './screens/AddCardScreen';
 import { AddCategoryScreen } from './screens/AddCategoryScreen';
@@ -15,124 +17,24 @@ import { CardsScreen } from './screens/CardsScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StatementScreen } from './screens/StatementScreen';
-import type {
-  Account,
-  Budget,
-  Category,
-  CreditCard,
-  Goal,
-  ScreenId,
-  Transaction,
-  TransactionType,
-} from './types/bolso';
-import {
-  buildAlertReadKey,
-  buildAlertsDigestSignature,
-  computeDueAlerts,
-  getLocalTodayIsoDate,
-  summarizeDueAlerts,
-} from './utils/dueAlerts';
-import { AVAILABLE_MONTHS } from './utils/format';
-import {
-  getNotificationPermission,
-  markDailyDigestSent,
-  requestNotificationPermission,
-  shouldSendDailyDigest,
-  showLocalPushNotification,
-} from './utils/notifications';
+import type { Transaction } from './types/bolso';
+import { isValidMonthKey } from './utils/format';
 import { hasPinConfigured } from './utils/pin';
 
 export default function App() {
   const store = useBolsoStore();
-  const [screen, setScreen] = useState<ScreenId>('dashboard');
-  const [previousScreen, setPreviousScreen] = useState<ScreenId>('dashboard');
+  const nav = useAppNavigation();
   const [isLocked, setIsLocked] = useState<boolean>(() => hasPinConfigured(store.state.user));
-  const [alertsModalOpen, setAlertsModalOpen] = useState(false);
-  const autoShownAlertsRef = useRef(false);
 
-  // Contextual sub-screen params
-  const [txInitialType, setTxInitialType] = useState<TransactionType>('despesa');
-  const [editingTx, setEditingTx] = useState<Transaction | null>(null);
-  const [planInitialMode, setPlanInitialMode] = useState<'budget' | 'goal'>('budget');
-  const [editingBudget, setEditingBudget] = useState<Budget | null>(null);
-  const [editingGoal, setEditingGoal] = useState<Goal | null>(null);
-  const [editingAccount, setEditingAccount] = useState<Account | null>(null);
-  const [editingCard, setEditingCard] = useState<CreditCard | null>(null);
-  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
-  const [statementCategoryFilter, setStatementCategoryFilter] = useState<string>('todas');
-  const [focusedCardId, setFocusedCardId] = useState<string | null>(null);
+  const { state } = store;
 
-  const navigateTo = useCallback(
-    (next: ScreenId) => {
-      if (
-        next === 'add-transaction' ||
-        next === 'add-card' ||
-        next === 'add-category' ||
-        next === 'add-account' ||
-        next === 'add-plan' ||
-        next === 'settings'
-      ) {
-        if (screen !== next) {
-          setPreviousScreen(screen);
-        }
-      }
-      setScreen(next);
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    },
-    [screen]
-  );
-
-  const returnToOrigin = (fallback: ScreenId = 'dashboard') => {
-    setScreen(
-      previousScreen === 'statement' || previousScreen === 'cards' ? previousScreen : fallback
-    );
-  };
-
-  const handleQuickAction = (type: TransactionType) => {
-    setEditingTx(null);
-    setTxInitialType(type);
-    navigateTo('add-transaction');
-  };
-
-  const handleSelectTransaction = (tx: Transaction) => {
-    setEditingTx(tx);
-    setTxInitialType(tx.type);
-    navigateTo('add-transaction');
-  };
-
-  const handleSaveTransaction = (payload: Omit<Transaction, 'id'>, existingId?: string) => {
-    store.saveTransaction(payload, existingId);
-    setEditingTx(null);
-    returnToOrigin('dashboard');
-  };
-
-  const handleDeleteTransaction = (txId: string) => {
-    store.deleteTransaction(txId);
-    setEditingTx(null);
-    returnToOrigin('dashboard');
-  };
-
-  const handleDeleteCategory = (categoryId: string) => {
-    store.deleteCategory(categoryId);
-    if (statementCategoryFilter === categoryId) {
-      setStatementCategoryFilter('todas');
-    }
-  };
-
-  const handleClearData = () => {
-    store.clearTransactionsAndBalances();
-    setStatementCategoryFilter('todas');
-    setAlertsModalOpen(false);
-    autoShownAlertsRef.current = false;
-  };
-
-  const handleResetAllData = () => {
-    store.resetAllData();
-    setStatementCategoryFilter('todas');
-    setIsLocked(false);
-    setAlertsModalOpen(false);
-    autoShownAlertsRef.current = false;
-  };
+  const alerts = useDueAlertsController({
+    user: state.user,
+    cards: state.cards,
+    transactions: state.transactions,
+    isLocked,
+    onUpdateUser: store.updateUser,
+  });
 
   useEffect(() => {
     const handleVisibilityChange = () => {
@@ -144,146 +46,37 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
   }, [store.state.user]);
 
-  const { state } = store;
-
-  const dueAlerts = useMemo(() => {
-    if (!state.user.dueReminders) return [];
-    return computeDueAlerts({
-      cards: state.cards,
-      transactions: state.transactions,
-      reminderDaysBefore: state.user.reminderDaysBefore,
-    });
-  }, [state.user.dueReminders, state.user.reminderDaysBefore, state.cards, state.transactions]);
-
-  const unreadDueAlerts = useMemo(() => {
-    const readSet = new Set(state.user.readAlertKeys);
-    return dueAlerts.filter((alert) => !readSet.has(buildAlertReadKey(alert)));
-  }, [dueAlerts, state.user.readAlertKeys]);
-
-  // Open the due/overdue alerts pop-up once per app session when there are unread alerts
-  useEffect(() => {
-    if (isLocked || autoShownAlertsRef.current) return;
-    autoShownAlertsRef.current = true;
-    if (state.user.dueReminders && unreadDueAlerts.length > 0) {
-      setAlertsModalOpen(true);
-    }
-  }, [isLocked, state.user.dueReminders, unreadDueAlerts.length]);
-
-  // Send a deduplicated local push notification once per day for unread alerts
-  useEffect(() => {
-    if (
-      isLocked ||
-      !state.user.dueReminders ||
-      !state.user.pushNotificationsEnabled ||
-      unreadDueAlerts.length === 0 ||
-      getNotificationPermission() !== 'granted'
-    ) {
-      return;
-    }
-
-    const todayIso = getLocalTodayIsoDate();
-    const signature = buildAlertsDigestSignature(unreadDueAlerts, todayIso);
-    if (!shouldSendDailyDigest(signature)) return;
-
-    const { title, body } = summarizeDueAlerts(unreadDueAlerts, state.user.hideBalancesOnOpen);
-    void showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' }).then((sent) => {
-      if (sent) {
-        markDailyDigestSent(signature);
-      }
-    });
-  }, [
-    isLocked,
-    state.user.dueReminders,
-    state.user.pushNotificationsEnabled,
-    state.user.hideBalancesOnOpen,
-    unreadDueAlerts,
-  ]);
-
-  const handleMarkAlertRead = (alertKey: string) => {
-    const next = Array.from(new Set([...state.user.readAlertKeys, alertKey])).slice(-200);
-    store.updateUser({ readAlertKeys: next }, true);
+  const handleSaveTransaction = (payload: Omit<Transaction, 'id'>, existingId?: string) => {
+    store.saveTransaction(payload, existingId);
+    nav.setEditingTx(null);
+    nav.returnToOrigin('dashboard');
   };
 
-  const handleMarkAlertUnread = (alertKey: string) => {
-    store.updateUser(
-      { readAlertKeys: state.user.readAlertKeys.filter((key) => key !== alertKey) },
-      true
-    );
+  const handleDeleteTransaction = (txId: string) => {
+    store.deleteTransaction(txId);
+    nav.setEditingTx(null);
+    nav.returnToOrigin('dashboard');
   };
 
-  const handleMarkAllAlertsRead = (alertKeys: string[]) => {
-    const next = Array.from(new Set([...state.user.readAlertKeys, ...alertKeys])).slice(-200);
-    store.updateUser({ readAlertKeys: next }, true);
-  };
-
-  const handleEnablePushFromModal = async () => {
-    const permission = await requestNotificationPermission();
-    if (permission === 'granted') {
-      store.updateUser({ pushNotificationsEnabled: true });
-      if (unreadDueAlerts.length > 0) {
-        const { title, body } = summarizeDueAlerts(unreadDueAlerts, state.user.hideBalancesOnOpen);
-        const sent = await showLocalPushNotification({ title, body, tag: 'bolso-due-alerts' });
-        if (sent) {
-          markDailyDigestSent(buildAlertsDigestSignature(unreadDueAlerts, getLocalTodayIsoDate()));
-        }
-      }
+  const handleDeleteCategory = (categoryId: string) => {
+    store.deleteCategory(categoryId);
+    if (nav.statementCategoryFilter === categoryId) {
+      nav.setStatementCategoryFilter('todas');
     }
   };
 
-  const canOfferPushInModal =
-    state.user.dueReminders &&
-    !state.user.pushNotificationsEnabled &&
-    getNotificationPermission() === 'default';
+  const handleClearData = () => {
+    store.clearTransactionsAndBalances();
+    nav.setStatementCategoryFilter('todas');
+    alerts.resetAutoPrompt();
+  };
 
-  const backMeta: { title: string; target: ScreenId } = useMemo(() => {
-    switch (screen) {
-      case 'settings':
-        return { title: 'Configurações', target: 'dashboard' };
-      case 'add-transaction':
-        return {
-          title: editingTx ? 'Editar transação' : 'Nova transação',
-          target:
-            previousScreen === 'statement' || previousScreen === 'cards'
-              ? previousScreen
-              : 'dashboard',
-        };
-      case 'add-card':
-        return {
-          title: editingCard ? 'Editar cartão' : 'Novo cartão',
-          target: previousScreen === 'settings' ? 'settings' : 'cards',
-        };
-      case 'add-category':
-        return {
-          title: editingCategory ? 'Editar categoria' : 'Nova categoria',
-          target: previousScreen === 'settings' ? 'settings' : 'dashboard',
-        };
-      case 'add-account':
-        return {
-          title: editingAccount ? 'Editar conta' : 'Nova conta',
-          target: previousScreen === 'settings' ? 'settings' : 'dashboard',
-        };
-      case 'add-plan':
-        return {
-          title: editingBudget
-            ? 'Editar orçamento'
-            : editingGoal
-            ? 'Editar meta'
-            : 'Novo planejamento',
-          target: 'budgets',
-        };
-      default:
-        return { title: '', target: 'dashboard' };
-    }
-  }, [
-    screen,
-    editingTx,
-    editingBudget,
-    editingGoal,
-    editingAccount,
-    editingCard,
-    editingCategory,
-    previousScreen,
-  ]);
+  const handleResetAllData = () => {
+    store.resetAllData();
+    nav.setStatementCategoryFilter('todas');
+    setIsLocked(false);
+    alerts.resetAutoPrompt();
+  };
 
   if (isLocked && hasPinConfigured(state.user)) {
     return (
@@ -302,7 +95,7 @@ export default function App() {
           }}
           onResetData={() => {
             handleResetAllData();
-            setScreen('dashboard');
+            nav.setScreen('dashboard');
           }}
         />
       </>
@@ -315,17 +108,18 @@ export default function App() {
       <OfflineIndicator />
 
       <AppShell
-        activeScreen={screen}
+        activeScreen={nav.screen}
         user={state.user}
-        onNavigate={navigateTo}
-        onQuickAdd={() => handleQuickAction('despesa')}
-        backTarget={backMeta.target}
-        backTitle={backMeta.title}
+        onNavigate={nav.navigateTo}
+        onQuickAdd={() => nav.openQuickTransaction('despesa')}
+        backTarget={nav.backMeta.target}
+        backTitle={nav.backMeta.title}
       >
-        {screen === 'dashboard' && (
+        {nav.screen === 'dashboard' && (
           <DashboardScreen
             user={state.user}
             selectedMonth={store.selectedMonth}
+            availableMonths={store.availableMonths}
             onSelectMonth={store.setSelectedMonth}
             hideBalances={store.hideBalances}
             onToggleHideBalances={store.toggleHideBalances}
@@ -337,40 +131,42 @@ export default function App() {
             categories={state.categories}
             onNavigate={(next) => {
               if (next === 'statement') {
-                setStatementCategoryFilter('todas');
+                nav.setStatementCategoryFilter('todas');
               }
-              navigateTo(next);
+              nav.navigateTo(next);
             }}
-            onQuickAction={handleQuickAction}
-            onSelectTransaction={handleSelectTransaction}
+            onQuickAction={nav.openQuickTransaction}
+            onSelectTransaction={nav.openEditTransaction}
             onJumpToCategory={(catId) => {
-              setStatementCategoryFilter(catId);
-              navigateTo('statement');
+              nav.setStatementCategoryFilter(catId);
+              nav.navigateTo('statement');
             }}
-            alertCount={unreadDueAlerts.length}
-            onOpenAlerts={() => setAlertsModalOpen(true)}
+            alertCount={alerts.unreadDueAlerts.length}
+            onOpenAlerts={() => alerts.setAlertsModalOpen(true)}
           />
         )}
 
-        {screen === 'statement' && (
+        {nav.screen === 'statement' && (
           <StatementScreen
             selectedMonth={store.selectedMonth}
+            availableMonths={store.availableMonths}
             onSelectMonth={store.setSelectedMonth}
             hideBalances={store.hideBalances}
             onToggleHideBalances={store.toggleHideBalances}
             transactions={state.transactions}
             categories={state.categories}
-            initialCategoryFilter={statementCategoryFilter}
-            onChangeCategoryFilter={setStatementCategoryFilter}
-            onSelectTransaction={handleSelectTransaction}
-            onOpenSettings={() => navigateTo('settings')}
+            initialCategoryFilter={nav.statementCategoryFilter}
+            onChangeCategoryFilter={nav.setStatementCategoryFilter}
+            onSelectTransaction={nav.openEditTransaction}
+            onOpenSettings={() => nav.navigateTo('settings')}
           />
         )}
 
-        {screen === 'budgets' && (
+        {nav.screen === 'budgets' && (
           <BudgetsScreen
             user={state.user}
             selectedMonth={store.selectedMonth}
+            availableMonths={store.availableMonths}
             onSelectMonth={store.setSelectedMonth}
             hideBalances={store.hideBalances}
             onToggleHideBalances={store.toggleHideBalances}
@@ -380,38 +176,39 @@ export default function App() {
             budgets={state.budgets}
             goals={state.goals}
             onOpenAddPlan={(initialMode) => {
-              setEditingBudget(null);
-              setEditingGoal(null);
-              setPlanInitialMode(initialMode);
-              navigateTo('add-plan');
+              nav.setEditingBudget(null);
+              nav.setEditingGoal(null);
+              nav.setPlanInitialMode(initialMode);
+              nav.navigateTo('add-plan');
             }}
             onEditBudget={(budget) => {
-              setEditingGoal(null);
-              setEditingBudget(budget);
-              setPlanInitialMode('budget');
-              navigateTo('add-plan');
+              nav.setEditingGoal(null);
+              nav.setEditingBudget(budget);
+              nav.setPlanInitialMode('budget');
+              nav.navigateTo('add-plan');
             }}
             onDeleteBudget={store.deleteBudget}
             onEditGoal={(goal) => {
-              setEditingBudget(null);
-              setEditingGoal(goal);
-              setPlanInitialMode('goal');
-              navigateTo('add-plan');
+              nav.setEditingBudget(null);
+              nav.setEditingGoal(goal);
+              nav.setPlanInitialMode('goal');
+              nav.navigateTo('add-plan');
             }}
             onDepositGoal={store.depositGoal}
             onDeleteGoal={store.deleteGoal}
             onUpdateGlobalLimit={(monthlyGlobalLimit) =>
               store.updateUser({ monthlyGlobalLimit })
             }
-            onOpenSettings={() => navigateTo('settings')}
+            onOpenSettings={() => nav.navigateTo('settings')}
           />
         )}
 
-        {screen === 'cards' && (
+        {nav.screen === 'cards' && (
           <CardsScreen
-            key={`cards-${focusedCardId ?? 'default'}`}
-            initialCardId={focusedCardId}
+            key={`cards-${nav.focusedCardId ?? 'default'}`}
+            initialCardId={nav.focusedCardId}
             selectedMonth={store.selectedMonth}
+            availableMonths={store.availableMonths}
             onSelectMonth={store.setSelectedMonth}
             hideBalances={store.hideBalances}
             onToggleHideBalances={store.toggleHideBalances}
@@ -422,19 +219,19 @@ export default function App() {
             getAccountBalance={store.getAccountBalance}
             onPayInvoice={store.payInvoice}
             onOpenAddCard={() => {
-              setEditingCard(null);
-              navigateTo('add-card');
+              nav.setEditingCard(null);
+              nav.navigateTo('add-card');
             }}
             onEditCard={(card) => {
-              setEditingCard(card);
-              navigateTo('add-card');
+              nav.setEditingCard(card);
+              nav.navigateTo('add-card');
             }}
-            onSelectTransaction={handleSelectTransaction}
-            onOpenSettings={() => navigateTo('settings')}
+            onSelectTransaction={nav.openEditTransaction}
+            onOpenSettings={() => nav.navigateTo('settings')}
           />
         )}
 
-        {screen === 'settings' && (
+        {nav.screen === 'settings' && (
           <SettingsScreen
             user={state.user}
             accounts={state.accounts}
@@ -443,25 +240,25 @@ export default function App() {
             getAccountBalance={store.getAccountBalance}
             onUpdateUser={store.updateUser}
             onEditAccount={(account) => {
-              setEditingAccount(account);
-              navigateTo('add-account');
+              nav.setEditingAccount(account);
+              nav.navigateTo('add-account');
             }}
             onDeleteAccount={store.deleteAccount}
             onEditCard={(card) => {
-              setEditingCard(card);
-              navigateTo('add-card');
+              nav.setEditingCard(card);
+              nav.navigateTo('add-card');
             }}
             onDeleteCard={store.deleteCard}
             onEditCategory={(category) => {
-              setEditingCategory(category);
-              navigateTo('add-category');
+              nav.setEditingCategory(category);
+              nav.navigateTo('add-category');
             }}
             onDeleteCategory={handleDeleteCategory}
             onNavigate={(next) => {
-              if (next === 'add-account') setEditingAccount(null);
-              if (next === 'add-card') setEditingCard(null);
-              if (next === 'add-category') setEditingCategory(null);
-              navigateTo(next);
+              if (next === 'add-account') nav.setEditingAccount(null);
+              if (next === 'add-card') nav.setEditingCard(null);
+              if (next === 'add-category') nav.setEditingCategory(null);
+              nav.navigateTo(next);
             }}
             transactionCount={state.transactions.length}
             hasDataToClear={
@@ -477,125 +274,125 @@ export default function App() {
           />
         )}
 
-        {screen === 'add-transaction' && (
+        {nav.screen === 'add-transaction' && (
           <AddTransactionScreen
-            initialType={txInitialType}
-            editingTransaction={editingTx}
+            initialType={nav.txInitialType}
+            editingTransaction={nav.editingTx}
             categories={state.categories}
             accounts={state.accounts}
             cards={state.cards}
             onSave={handleSaveTransaction}
-            onDelete={editingTx ? handleDeleteTransaction : undefined}
+            onDelete={nav.editingTx ? handleDeleteTransaction : undefined}
           />
         )}
 
-        {screen === 'add-card' && (
+        {nav.screen === 'add-card' && (
           <AddCardScreen
             selectedMonth={store.selectedMonth}
-            editingCard={editingCard}
+            editingCard={nav.editingCard}
             canDelete={state.cards.length > 1}
             accounts={state.accounts}
             getAccountBalance={store.getAccountBalance}
             onSave={(payload, existingId) => {
               store.saveCard(payload, existingId);
-              setEditingCard(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'cards');
+              nav.setEditingCard(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'cards');
             }}
             onDelete={(cardId) => {
               store.deleteCard(cardId);
-              setEditingCard(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'cards');
+              nav.setEditingCard(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'cards');
             }}
           />
         )}
 
-        {screen === 'add-category' && (
+        {nav.screen === 'add-category' && (
           <AddCategoryScreen
-            editingCategory={editingCategory}
-            canDelete={Boolean(editingCategory && !editingCategory.isDefault)}
+            editingCategory={nav.editingCategory}
+            canDelete={Boolean(nav.editingCategory && !nav.editingCategory.isDefault)}
             onSave={(payload, existingId) => {
               store.saveCategory(payload, existingId);
-              setEditingCategory(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+              nav.setEditingCategory(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
             onDelete={(categoryId) => {
               handleDeleteCategory(categoryId);
-              setEditingCategory(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+              nav.setEditingCategory(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
           />
         )}
 
-        {screen === 'add-account' && (
+        {nav.screen === 'add-account' && (
           <AddAccountScreen
-            editingAccount={editingAccount}
+            editingAccount={nav.editingAccount}
             canDelete={state.accounts.length > 1}
             onSave={(payload, existingId) => {
               store.saveAccount(payload, existingId);
-              setEditingAccount(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+              nav.setEditingAccount(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
             onDelete={(accountId) => {
               store.deleteAccount(accountId);
-              setEditingAccount(null);
-              setScreen(previousScreen === 'settings' ? 'settings' : 'dashboard');
+              nav.setEditingAccount(null);
+              nav.setScreen(nav.previousScreen === 'settings' ? 'settings' : 'dashboard');
             }}
           />
         )}
 
-        {screen === 'add-plan' && (
+        {nav.screen === 'add-plan' && (
           <AddPlanScreen
-            initialMode={planInitialMode}
-            editingBudget={editingBudget}
-            editingGoal={editingGoal}
+            initialMode={nav.planInitialMode}
+            editingBudget={nav.editingBudget}
+            editingGoal={nav.editingGoal}
             categories={state.categories}
             accounts={state.accounts}
             onSaveBudget={(payload, existingId) => {
               store.saveBudget(payload, existingId);
-              setEditingBudget(null);
-              setEditingGoal(null);
-              setScreen('budgets');
+              nav.setEditingBudget(null);
+              nav.setEditingGoal(null);
+              nav.setScreen('budgets');
             }}
             onSaveGoal={(payload, existingId) => {
               store.saveGoal(payload, existingId);
-              setEditingBudget(null);
-              setEditingGoal(null);
-              setScreen('budgets');
+              nav.setEditingBudget(null);
+              nav.setEditingGoal(null);
+              nav.setScreen('budgets');
             }}
             onDeleteBudget={(budgetId) => {
               store.deleteBudget(budgetId);
-              setEditingBudget(null);
-              setScreen('budgets');
+              nav.setEditingBudget(null);
+              nav.setScreen('budgets');
             }}
             onDeleteGoal={(goalId) => {
               store.deleteGoal(goalId);
-              setEditingGoal(null);
-              setScreen('budgets');
+              nav.setEditingGoal(null);
+              nav.setScreen('budgets');
             }}
           />
         )}
       </AppShell>
 
       <DueAlertsModal
-        open={alertsModalOpen}
-        alerts={dueAlerts}
+        open={alerts.alertsModalOpen}
+        alerts={alerts.dueAlerts}
         readAlertKeys={state.user.readAlertKeys}
         hideBalances={store.hideBalances}
-        canOfferPush={canOfferPushInModal}
-        onClose={() => setAlertsModalOpen(false)}
+        canOfferPush={alerts.canOfferPushInModal}
+        onClose={() => alerts.setAlertsModalOpen(false)}
         onMarkBillPaid={store.markTransactionPaid}
         onOpenInvoice={(cardId, monthKey) => {
-          setFocusedCardId(cardId);
-          if (AVAILABLE_MONTHS.some((m) => m.key === monthKey)) {
+          nav.setFocusedCardId(cardId);
+          if (isValidMonthKey(monthKey)) {
             store.setSelectedMonth(monthKey);
           }
-          setAlertsModalOpen(false);
-          navigateTo('cards');
+          alerts.setAlertsModalOpen(false);
+          nav.navigateTo('cards');
         }}
-        onMarkAlertRead={handleMarkAlertRead}
-        onMarkAlertUnread={handleMarkAlertUnread}
-        onMarkAllRead={handleMarkAllAlertsRead}
-        onEnablePush={() => void handleEnablePushFromModal()}
+        onMarkAlertRead={alerts.markAlertRead}
+        onMarkAlertUnread={alerts.markAlertUnread}
+        onMarkAllRead={alerts.markAllAlertsRead}
+        onEnablePush={() => void alerts.enablePushFromModal()}
       />
     </>
   );

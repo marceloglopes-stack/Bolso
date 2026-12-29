@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { INITIAL_STATE } from '../data/seed';
+import { createInitialState } from '../data/seed';
 import type {
   Account,
   AppState,
@@ -16,7 +16,17 @@ import {
   computeMonthlyTotals,
   getMonthTransactions,
 } from '../utils/finance';
-import { AVAILABLE_MONTHS, DEFAULT_MONTH_KEY, getInitials, isAllMonths } from '../utils/format';
+import {
+  buildDateInMonth,
+  getAvailableMonths,
+  getCurrentMonthKey,
+  getCurrentTimeHHMM,
+  getInitials,
+  getTodayIsoDate,
+  isAllMonths,
+  isValidMonthKey,
+} from '../utils/format';
+import { clearDailyDigest } from '../utils/notifications';
 import {
   generateId,
   loadInitialState,
@@ -27,7 +37,7 @@ import {
 export function useBolsoStore() {
   const [initialState] = useState<AppState>(() => loadInitialState());
   const [state, setState] = useState<AppState>(initialState);
-  const [selectedMonth, setSelectedMonth] = useState<string>(DEFAULT_MONTH_KEY);
+  const [selectedMonth, setSelectedMonth] = useState<string>(() => getCurrentMonthKey());
   const [hideBalances, setHideBalances] = useState<boolean>(
     initialState.user.hideBalancesOnOpen
   );
@@ -66,6 +76,11 @@ export function useBolsoStore() {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', state.user.darkMode);
   }, [state.user.darkMode]);
+
+  const availableMonths = useMemo(
+    () => getAvailableMonths(state.transactions),
+    [state.transactions]
+  );
 
   const monthTransactions = useMemo(
     () => getMonthTransactions(state.transactions, selectedMonth),
@@ -117,7 +132,7 @@ export function useBolsoStore() {
       if (
         !isAllMonths(selectedMonth) &&
         txMonth !== selectedMonth &&
-        AVAILABLE_MONTHS.some((m) => m.key === txMonth)
+        isValidMonthKey(txMonth)
       ) {
         setSelectedMonth(txMonth);
       }
@@ -129,14 +144,15 @@ export function useBolsoStore() {
     (txId: string) => {
       setState((prev) => {
         const target = prev.transactions.find((tx) => tx.id === txId);
+        const targetInvoiceMonth = target?.paidInvoiceMonth ?? target?.date.slice(0, 7);
         const nextCards =
-          target?.isInvoicePayment && target.paidCardId
+          target?.isInvoicePayment && target.paidCardId && targetInvoiceMonth
             ? prev.cards.map((c) =>
                 c.id === target.paidCardId
                   ? {
                       ...c,
                       paidInvoiceMonths: c.paidInvoiceMonths.filter(
-                        (m) => m !== target.date.slice(0, 7)
+                        (m) => m !== targetInvoiceMonth
                       ),
                     }
                   : c
@@ -174,18 +190,25 @@ export function useBolsoStore() {
         state.accounts.find((a) => a.id === accountId)?.id ?? state.accounts[0]?.id;
       if (!validAccountId) return;
 
+      const now = new Date();
+      const paymentDate =
+        monthKey === getCurrentMonthKey(now)
+          ? getTodayIsoDate(now)
+          : buildDateInMonth(monthKey, now.getDate());
+
       const paymentTx: Transaction = {
         id: generateId('tx-pay'),
         type: 'despesa',
         amount,
         description: `Pagamento fatura ${card.name}`,
         categoryId: 'outros',
-        date: `${monthKey}-25`,
-        time: '12:00',
+        date: paymentDate,
+        time: getCurrentTimeHHMM(now),
         accountId: validAccountId,
         accountKind: 'account',
         paymentMethodLabel: 'Pagamento de fatura',
         recurring: false,
+        paidInvoiceMonth: monthKey,
         isInvoicePayment: true,
         paidCardId: cardId,
       };
@@ -430,15 +453,17 @@ export function useBolsoStore() {
       goals: prev.goals.map((goal) => ({ ...goal, currentAmount: 0 })),
       transactions: [],
     }));
-    setSelectedMonth(DEFAULT_MONTH_KEY);
+    setSelectedMonth(getCurrentMonthKey());
+    clearDailyDigest();
     showToast('Lançamentos limpos e saldos zerados');
   }, [showToast]);
 
   const resetAllData = useCallback(() => {
-    setState(INITIAL_STATE);
+    setState(createInitialState());
     setHideBalances(false);
-    setSelectedMonth(DEFAULT_MONTH_KEY);
+    setSelectedMonth(getCurrentMonthKey());
     removeStoredState();
+    clearDailyDigest();
     storageErrorShownRef.current = false;
     showToast('Dados de exemplo restaurados');
   }, [showToast]);
@@ -449,6 +474,7 @@ export function useBolsoStore() {
 
   return {
     state,
+    availableMonths,
     selectedMonth,
     setSelectedMonth,
     hideBalances,
