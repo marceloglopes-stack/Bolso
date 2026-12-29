@@ -28,7 +28,7 @@ export function AddCategoryScreen({
   onSave,
   onDelete,
 }: AddCategoryScreenProps) {
-  const [name, setName] = useState(editingCategory?.name ?? 'Pets');
+  const [name, setName] = useState(editingCategory?.name ?? '');
   const [type, setType] = useState<'despesa' | 'receita'>(editingCategory?.type ?? 'despesa');
   const [icon, setIcon] = useState<CategoryIconKey>(editingCategory?.icon ?? 'pets');
   const [colorToken, setColorToken] = useState<ColorToken>(

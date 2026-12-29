@@ -60,7 +60,7 @@ export function BudgetsScreen({
 }: BudgetsScreenProps) {
   const [period, setPeriod] = useState<'semana' | 'mes'>('mes');
   const [depositGoalTarget, setDepositGoalTarget] = useState<Goal | null>(null);
-  const [depositRaw, setDepositRaw] = useState('200,00');
+  const [depositRaw, setDepositRaw] = useState('');
   const [depositError, setDepositError] = useState<string | null>(null);
   const [editLimitOpen, setEditLimitOpen] = useState(false);
   const [limitRaw, setLimitRaw] = useState(() => formatBRLInput(user.monthlyGlobalLimit));
@@ -402,7 +402,11 @@ export function BudgetsScreen({
                             type="button"
                             onClick={() => {
                               setDepositGoalTarget(goal);
-                              setDepositRaw(formatBRLInput(goal.monthlyContribution || 200));
+                              setDepositRaw(
+                                goal.monthlyContribution > 0
+                                  ? formatBRLInput(goal.monthlyContribution)
+                                  : ''
+                              );
                               setDepositError(null);
                             }}
                             className="text-xs font-semibold text-primary hover:underline mr-1 cursor-pointer"

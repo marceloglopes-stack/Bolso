@@ -34,8 +34,9 @@ export function CurrencyValueModal({
               type="text"
               inputMode="decimal"
               value={value}
+              placeholder="0,00"
               onChange={(e) => onChange(e.target.value)}
-              className="w-full bg-transparent border-0 p-0 font-display text-2xl font-bold text-on-surface tabular-nums focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 font-display text-2xl font-bold text-on-surface placeholder:text-on-surface-variant/45 tabular-nums focus:outline-none"
             />
           </div>
           {error && <p className="text-xs font-medium text-error">{error}</p>}

@@ -53,7 +53,7 @@ export function AddPlanScreen({
   const [amountRaw, setAmountRaw] = useState(() => {
     if (editingBudget) return formatBRLInput(editingBudget.monthlyLimit);
     if (editingGoal) return formatBRLInput(editingGoal.targetAmount);
-    return initialMode === 'goal' ? '5.000,00' : '650,00';
+    return '';
   });
 
   // Budget state
@@ -64,13 +64,15 @@ export function AddPlanScreen({
   const [alertAt80, setAlertAt80] = useState(editingBudget?.alertAt80 ?? true);
 
   // Goal state
-  const [goalName, setGoalName] = useState(editingGoal?.name ?? 'Notebook novo');
+  const [goalName, setGoalName] = useState(editingGoal?.name ?? '');
   const [currentAmountRaw, setCurrentAmountRaw] = useState(
-    editingGoal ? formatBRLInput(editingGoal.currentAmount) : '0,00'
+    editingGoal ? formatBRLInput(editingGoal.currentAmount) : ''
   );
-  const [deadlineLabel, setDeadlineLabel] = useState(editingGoal?.deadlineLabel ?? 'Dez 2027');
+  const [deadlineLabel, setDeadlineLabel] = useState(editingGoal?.deadlineLabel ?? '');
   const [monthlyRaw, setMonthlyRaw] = useState(
-    editingGoal ? formatBRLInput(editingGoal.monthlyContribution) : '420,00'
+    editingGoal && editingGoal.monthlyContribution > 0
+      ? formatBRLInput(editingGoal.monthlyContribution)
+      : ''
   );
   const [goalAccountId, setGoalAccountId] = useState(
     () =>
@@ -93,7 +95,7 @@ export function AddPlanScreen({
     if (isEditing) return;
     setMode(next);
     setError(null);
-    setAmountRaw(next === 'goal' ? '5.000,00' : '650,00');
+    setAmountRaw('');
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -122,8 +124,8 @@ export function AddPlanScreen({
           name: goalName.trim() || 'Nova meta',
           targetAmount: validAmount,
           currentAmount: isEditingGoal ? parsedCurrentAmount : 0,
-          deadlineLabel: deadlineLabel.trim() || 'Dez 2027',
-          monthlyContribution: parsedMonthly > 0 ? parsedMonthly : 200,
+          deadlineLabel: deadlineLabel.trim() || 'Sem prazo',
+          monthlyContribution: parsedMonthly > 0 ? parsedMonthly : 0,
           accountId: accounts.some((a) => a.id === goalAccountId)
             ? goalAccountId
             : resolveFallbackAccountId(accounts),
@@ -296,6 +298,7 @@ export function AddPlanScreen({
                 type="text"
                 inputMode="decimal"
                 value={currentAmountRaw}
+                placeholder="0,00"
                 onChange={(e) => setCurrentAmountRaw(e.target.value)}
                 className={FIELD_INPUT_NUM_CLASS}
               />
@@ -311,6 +314,7 @@ export function AddPlanScreen({
                 id="goal-deadline"
                 type="text"
                 value={deadlineLabel}
+                placeholder="Ex.: Dez 2027"
                 onChange={(e) => setDeadlineLabel(e.target.value)}
                 className={FIELD_INPUT_NUM_CLASS}
               />
@@ -325,6 +329,7 @@ export function AddPlanScreen({
                 type="text"
                 inputMode="decimal"
                 value={monthlyRaw}
+                placeholder="0,00"
                 onChange={(e) => setMonthlyRaw(e.target.value)}
                 className={FIELD_INPUT_NUM_CLASS}
               />

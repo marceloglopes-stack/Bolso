@@ -43,7 +43,7 @@ export function AddTransactionScreen({
 }: AddTransactionScreenProps) {
   const [type, setType] = useState<TransactionType>(editingTransaction?.type ?? initialType);
   const [amountRaw, setAmountRaw] = useState(
-    editingTransaction ? formatBRLInput(editingTransaction.amount) : '64,90'
+    editingTransaction ? formatBRLInput(editingTransaction.amount) : ''
   );
   const [description, setDescription] = useState(editingTransaction?.description ?? '');
 

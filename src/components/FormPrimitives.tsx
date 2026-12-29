@@ -41,6 +41,7 @@ interface CurrencyHeroInputProps {
   onChange: (next: string) => void;
   inputAriaLabel: string;
   error?: string | null;
+  placeholder?: string;
   footer?: ReactNode;
 }
 
@@ -54,6 +55,7 @@ export function CurrencyHeroInput({
   onChange,
   inputAriaLabel,
   error,
+  placeholder = '0,00',
   footer,
 }: CurrencyHeroInputProps) {
   return (
@@ -74,9 +76,10 @@ export function CurrencyHeroInput({
           type="text"
           inputMode="decimal"
           value={value}
+          placeholder={placeholder}
           onChange={(e) => onChange(e.target.value)}
           aria-label={inputAriaLabel}
-          className="w-full border-0 bg-transparent p-0 font-display text-[32px] lg:text-[38px] font-bold text-on-surface tabular-nums focus:outline-none focus:ring-0"
+          className="w-full border-0 bg-transparent p-0 font-display text-[32px] lg:text-[38px] font-bold text-on-surface placeholder:text-on-surface-variant/45 tabular-nums focus:outline-none focus:ring-0"
         />
       </div>
       {error && <p className="text-xs font-medium text-error">{error}</p>}
